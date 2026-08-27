@@ -1,0 +1,119 @@
+<%- include('./includes/header/head', { document: (typeof statusCode !=='undefined' ? statusCode : 'Error' )
+  + ' · Blogify' , style: '/css/navbar.css' }) %>
+
+  <style>
+    .error-wrapper {
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .error-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 3.5rem 2.5rem;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .error-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+    }
+
+    .error-icon-box {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      background: linear-gradient(135deg, #eef2ff, #f3e8ff);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      color: var(--primary);
+      box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.25);
+    }
+
+    .error-status-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #ef4444;
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 1.25rem;
+    }
+
+    .error-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+    }
+
+    .error-desc {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    .error-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  </style>
+
+  <!-- Navigation -->
+  <%- include('./includes/navbar', { activePage: '' }) %>
+
+    <main class="error-wrapper">
+      <div class="error-card">
+        <div class="error-icon-box">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+
+        <div class="error-status-badge">
+          <span>Status <%= typeof statusCode !=='undefined' ? statusCode : '500' %></span>
+        </div>
+
+        <h1 class="error-title">
+          <%= typeof title !=='undefined' ? title : 'Something Went Wrong' %>
+        </h1>
+
+        <p class="error-desc">
+          <%= typeof message !=='undefined' ? message
+            : 'The page or resource you are looking for is unavailable or an error occurred.' %>
+        </p>
+
+        <div class="error-actions">
+          <a href="/blog" class="btn-primary" style="padding: 10px 22px; font-size: 14px;">
+            <i class="fa-solid fa-house" style="margin-right: 6px;"></i> Explore Stories
+          </a>
+          <button type="button" onclick="window.history.back()" class="btn-cancel"
+            style="padding: 10px 20px; font-size: 14px;">
+            <i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Go Back
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <%- include('./includes/footer/foot') %>

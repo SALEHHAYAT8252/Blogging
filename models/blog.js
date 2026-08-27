@@ -1,34 +1,29 @@
-import mongoose  from "mongoose";
+import mongoose from "mongoose";
 
-const blogSchema = mongoose.Schema({
+const blogSchema = mongoose.Schema(
+  {
     title: {
       type: String,
-      required:true,
+      required: true,
       trim: true,
     },
-     content: {
+    content: {
       type: String,
-      required:true,
+      required: true,
     },
-     coverImage: {
-      url: {
-        type: String,
-        default: "/images/uploads/default-cover.png",
-      },
-      public_id: {
-        type: String,
-        default: `default-cover-${Date.now()}`,
-      },
- 
+    coverImage: {
+      url: { type: String, default: "/images/uploads/default-cover.png" },
+      public_id: { type: String, default: "default-cover" },
     },
     author: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required:true,
+      required: true,
     },
+    likes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    dislikes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  },
+  { timestamps: true }
+);
 
-},{
-    timestamps:true
-})
-
-export const Blog = mongoose.model("Blog",blogSchema);
+export const Blog = mongoose.model("Blog", blogSchema);

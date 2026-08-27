@@ -1,0 +1,295 @@
+<%- include('../includes/header/head', { document: 'Discover Creators & Authors · Blogify', style: '/css/profile.css' }) %>
+
+  <!-- Navbar -->
+  <%- include('../includes/navbar', { activePage: 'authors' }) %>
+
+  <main class="container" style="max-width: 1140px; margin: 2rem auto 4rem; padding: 0 1.5rem;">
+
+    <!-- ── Hero Search Banner ── -->
+    <section class="hero-section" style="margin-bottom: 2rem;">
+      <div class="hero-pill">
+        <i class="fa-solid fa-users"></i>
+        <span>Community & Creators</span>
+      </div>
+      <h1 class="hero-title">Find Inspiring <span>Writers</span></h1>
+      <p class="hero-subtitle">
+        Explore creators, authors, and thought leaders sharing perspective on Blogify.
+      </p>
+
+      <!-- YouTube Style Account Search Form -->
+      <div class="search-form-wrapper">
+        <form action="/user/search" method="GET" class="yt-search-form" id="authorSearchForm">
+          <div class="yt-search-input-box">
+            <input
+              type="text"
+              name="q"
+              id="authorSearchInput"
+              class="yt-search-input"
+              placeholder="Search authors by @username, name, keywords..."
+              value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+              autocomplete="off"
+            />
+          </div>
+
+          <button type="submit" class="yt-search-btn" aria-label="Search" title="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+
+        <!-- Live Author Suggestions Dropdown -->
+        <div class="search-dropdown" id="liveAuthorDropdown">
+          <div class="search-dropdown-header">
+            <span>Suggested Creators</span>
+          </div>
+          <div class="search-dropdown-list" id="liveAuthorList"></div>
+          <div class="search-dropdown-footer">
+            <span>Press <kbd style="font-size: 10px; padding: 1px 4px; background: #e2e8f0; border-radius: 4px;">Enter</kbd> to view all accounts</span>
+            <span id="liveAuthorCount" style="font-weight: 600; color: #4f46e5;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Author Discovery Chips -->
+      <div class="trending-search-wrap">
+        <span class="trending-label"><i class="fa-solid fa-sparkles" style="color: #6366f1;"></i> Try searching:</span>
+        <a href="/user/search?q=@" class="trend-chip">All Handles</a>
+        <a href="/user/search?q=saleh" class="trend-chip">Saleh</a>
+        <a href="/user/search?q=umar" class="trend-chip">Umar</a>
+        <a href="/user/search?q=hayat" class="trend-chip">Hayat</a>
+      </div>
+    </section>
+
+    <!-- Error Alert -->
+    <% if (error) { %>
+      <div class="alert alert-error" style="margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <!-- Result / Status Bar -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 10px;">
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a;">
+        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+          Creators matching "<span style="color: var(--primary, #4f46e5);"><%= searchQuery %></span>"
+        <% } else { %>
+          Featured Authors & Creators
+        <% } %>
+      </h2>
+      <span style="font-size: 13.5px; color: #64748b; font-weight: 600;">
+        <%= creators.length %> creator<%= creators.length !== 1 ? 's' : '' %>
+      </span>
+    </div>
+
+    <!-- Creator Grid -->
+    <% if (creators.length === 0) { %>
+      <div class="public-empty-card" style="margin-top: 1rem;">
+        <div class="empty-icon-wrap">
+          <i class="fa-solid fa-user-slash"></i>
+        </div>
+        <h3>No accounts found</h3>
+        <p>
+          <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+            We couldn't find any creator matching "<strong><%= searchQuery %></strong>". Try searching by username (e.g. @name) or real name.
+          <% } else { %>
+            No creator accounts are registered yet.
+          <% } %>
+        </p>
+        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+          <a href="/user/search" class="btn-explore-feed" style="margin-top: 0.5rem;">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>View All Creators</span>
+          </a>
+        <% } else { %>
+          <a href="/signup" class="btn-create-first-story" style="margin-top: 0.5rem;">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Join Blogify</span>
+          </a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="creators-grid">
+        <% creators.forEach(creator => { %>
+          <div class="creator-card">
+            <!-- Header with Avatar & Meta -->
+            <div class="creator-card-header">
+              <a href="/user/<%= creator.username %>" class="creator-avatar-wrap">
+                <img
+                  src="<%= creator.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                  alt="<%= creator.username %>"
+                  class="creator-card-avatar"
+                  loading="lazy"
+                  onerror="this.src='/images/uploads/default-avatar.png'"
+                />
+                <div class="creator-online-badge" title="Active">
+                  <i class="fa-solid fa-check"></i>
+                </div>
+              </a>
+
+              <div class="creator-card-titles">
+                <a href="/user/<%= creator.username %>" class="creator-card-name">
+                  <%= creator.fullname || creator.username %>
+                </a>
+                <div class="creator-handle-row">
+                  <span class="creator-card-username">@<%= creator.username %></span>
+                  <span class="creator-role-tag"><%= creator.role || 'Author' %></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bio -->
+            <p class="creator-card-bio">
+              <%= creator.bio ? (creator.bio.length > 120 ? creator.bio.substring(0, 120) + '...' : creator.bio) : 'Writer & creator on Blogify. Sharing ideas and stories with the community.' %>
+            </p>
+
+            <!-- Stats Bar -->
+            <div class="creator-card-stats">
+              <div class="creator-stat-item">
+                <i class="fa-solid fa-newspaper" style="color: #4f46e5;"></i>
+                <span><strong><%= creator.postCount %></strong> <%= creator.postCount === 1 ? 'Story' : 'Stories' %></span>
+              </div>
+              <div class="creator-stat-item">
+                <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
+                <span><strong><%= creator.totalLikes %></strong> Likes</span>
+              </div>
+            </div>
+
+            <!-- Footer Action Button -->
+            <div class="creator-card-footer">
+              <a href="/user/<%= creator.username %>" class="btn-view-creator">
+                <span>View Profile</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+  </main>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById("authorSearchInput");
+      const dropdown = document.getElementById("liveAuthorDropdown");
+      const resultsList = document.getElementById("liveAuthorList");
+      const resultsCount = document.getElementById("liveAuthorCount");
+      const kbdHint = document.getElementById("kbdHintAuthor");
+
+      // Global keyboard shortcut (Ctrl+K or Cmd+K)
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (searchInput) {
+            searchInput.focus();
+            searchInput.select();
+          }
+        }
+      });
+
+      if (!searchInput || !dropdown || !resultsList) return;
+
+      let debounceTimer = null;
+      let selectedIndex = -1;
+
+      // Handle typing
+      searchInput.addEventListener("input", () => {
+        if (kbdHint) kbdHint.style.display = searchInput.value ? "none" : "";
+        clearTimeout(debounceTimer);
+        const query = searchInput.value.trim();
+
+        if (query.length < 2) {
+          dropdown.style.display = "none";
+          return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/user/api/search?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+
+            if (data.success && data.users && data.users.length > 0) {
+              selectedIndex = -1;
+              resultsList.innerHTML = data.users
+                .map(
+                  (u) => `
+                <a href="/user/${u.username}" class="search-dropdown-item">
+                  <img
+                    src="${u.avatar?.url || '/images/uploads/default-avatar.png'}"
+                    alt=""
+                    class="dropdown-item-thumb"
+                    style="border-radius: 50%;"
+                    onerror="this.src='/images/uploads/default-avatar.png'"
+                  />
+                  <div class="dropdown-item-info">
+                    <div class="dropdown-item-title">${escapeHtml(u.fullname || u.username)}</div>
+                    <div class="dropdown-item-sub">@${escapeHtml(u.username)} · <span class="creator-role-tag" style="font-size: 9px; padding: 1px 5px;">${escapeHtml(u.role || 'Author')}</span></div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #cbd5e1;"></i>
+                </a>
+              `
+                )
+                .join("");
+              resultsCount.textContent = `${data.users.length} found`;
+              dropdown.style.display = "block";
+            } else {
+              resultsList.innerHTML = `
+                <div style="padding: 18px 12px; text-align: center; color: #64748b; font-size: 13px;">
+                  <i class="fa-regular fa-user" style="font-size: 18px; margin-bottom: 4px; display: block; color: #94a3b8;"></i>
+                  No creator accounts matching "<strong>${escapeHtml(query)}</strong>"
+                </div>
+              `;
+              resultsCount.textContent = "0 found";
+              dropdown.style.display = "block";
+            }
+          } catch (err) {
+            console.error("Live author search failed:", err);
+          }
+        }, 220);
+      });
+
+      // Keyboard navigation through suggestions
+      searchInput.addEventListener("keydown", (e) => {
+        const items = resultsList.querySelectorAll(".search-dropdown-item");
+        if (!items.length || dropdown.style.display === "none") return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % items.length;
+          updateSelected(items);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+          updateSelected(items);
+        } else if (e.key === "Escape") {
+          dropdown.style.display = "none";
+        }
+      });
+
+      function updateSelected(items) {
+        items.forEach((item, idx) => {
+          if (idx === selectedIndex) {
+            item.classList.add("selected");
+            item.scrollIntoView({ block: "nearest" });
+          } else {
+            item.classList.remove("selected");
+          }
+        });
+      }
+
+      // Close dropdown on outside click
+      document.addEventListener("click", (e) => {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.style.display = "none";
+        }
+      });
+
+      function escapeHtml(str) {
+        if (!str) return "";
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+    })();
+  </script>
+
+<%- include('../includes/footer/foot') %>
+

@@ -1,91 +1,284 @@
-<%- include('../includes/header/head',{document:"Sign Up · Blog",style:"/css/auth.css"}); %>
-  <div class="auth-wrapper">
+<%- include('../includes/header/head', { document: "Create Account · Blogify", style: "/css/auth.css", bodyClass: "auth-body" }); %>
+
+  <div class="auth-wrapper wide">
     <div class="auth-card">
 
-      <div class="brand">
-        <div class="brand-icon">✍</div>
-        <h1>Blogify</h1>
+      <!-- Brand Logo -->
+      <a href="/blog" class="auth-brand" title="Blogify Home">
+        <div class="logo-icon-wrap">
+          <i class="fa-solid fa-pen-nib"></i>
+        </div>
+        <span class="logo-text">Blog<span>ify</span></span>
+      </a>
+
+      <!-- Header -->
+      <div class="auth-header">
+        <h1>Create Your Account</h1>
+        <p>Join our community of writers, creators, and readers</p>
       </div>
 
-      <h2>Create your account</h2>
-      <p class="subtitle">Start writing and sharing your stories</p>
-
+      <!-- Error Alert -->
       <% if (error) { %>
-        <div class="alert alert-error">⚠ <%= error %></div>
+        <div class="alert alert-error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span><%= error %></span>
+        </div>
       <% } %>
 
-      <form action="/signup" method="POST" enctype="multipart/form-data" novalidate>
+      <!-- Signup Form -->
+      <form action="/signup" method="POST" enctype="multipart/form-data" id="signupForm" novalidate>
 
-        <div class="avatar-group">
-          <label for="avatar" class="avatar-circle" title="Upload profile photo">
-            <img id="avatarPreview" src="/images/uploads/default-avatar.png" alt="Avatar preview"/>
-            <div class="avatar-overlay">📷</div>
-          </label>
-          <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" hidden/>
-          <p class="hint">JPG, PNG · Max 2MB</p>
+        <!-- Avatar Selection -->
+        <div class="avatar-upload-wrap">
+          <div class="avatar-circle-preview" id="avatarPreviewBox" role="button" aria-label="Upload profile picture" tabindex="0">
+            <img id="avatarPreviewImg" src="/images/uploads/default-avatar.png" alt="Avatar preview"/>
+            <div class="avatar-circle-overlay">
+              <i class="fa-solid fa-camera"></i>
+            </div>
+          </div>
+          <input type="file" id="avatarInput" name="avatar" accept="image/jpeg,image/png,image/webp,image/jpg" hidden/>
+          <span class="avatar-hint">Click to upload photo (Optional)</span>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="fullname">Full name</label>
-            <input type="text" id="fullname" name="fullname" placeholder="John Doe" value="<%= formData.fullname || '' %>"/>
+        <div class="form-row-2">
+          <div class="auth-form-group">
+            <label for="fullname">Full Name</label>
+            <div class="input-field-wrap">
+              <i class="fa-regular fa-id-card input-icon-left"></i>
+              <input
+                type="text"
+                id="fullname"
+                name="fullname"
+                class="auth-input"
+                placeholder="e.g. Alex Morgan"
+                value="<%= typeof formData !== 'undefined' && formData && formData.fullname ? formData.fullname : '' %>"
+                autocomplete="name"
+              />
+            </div>
           </div>
-          <div class="form-group">
+
+          <div class="auth-form-group">
             <label for="username">Username <span class="req">*</span></label>
-            <input type="text" id="username" name="username" placeholder="johndoe" value="<%= formData.username || '' %>" required/>
+            <div class="input-field-wrap">
+              <i class="fa-solid fa-at input-icon-left"></i>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="auth-input"
+                placeholder="e.g. alexmorgan"
+                value="<%= typeof formData !== 'undefined' && formData && formData.username ? formData.username : '' %>"
+                required
+                autocomplete="username"
+              />
+            </div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="email">Email address <span class="req">*</span></label>
-          <div class="input-wrap">
-            <span class="input-icon-left">✉</span>
-            <input type="email" id="email" name="email" placeholder="john@example.com" value="<%= formData.email || '' %>" required/>
+        <div class="auth-form-group">
+          <label for="email">Email Address <span class="req">*</span></label>
+          <div class="input-field-wrap">
+            <i class="fa-regular fa-envelope input-icon-left"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="auth-input"
+              placeholder="e.g. alex@example.com"
+              value="<%= typeof formData !== 'undefined' && formData && formData.email ? formData.email : '' %>"
+              required
+              autocomplete="email"
+            />
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
+        <div class="form-row-2">
+          <div class="auth-form-group">
             <label for="password">Password <span class="req">*</span></label>
-            <div class="input-wrap">
-              <span class="input-icon-left">🔒</span>
-              <input type="password" id="password" name="password" placeholder="Min. 6 characters" required/>
-              <button type="button" class="eye-btn" onclick="togglePw('password',this)" tabindex="-1">👁</button>
+            <div class="input-field-wrap">
+              <i class="fa-solid fa-lock input-icon-left"></i>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="auth-input"
+                placeholder="Min. 6 characters"
+                minlength="6"
+                required
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="pw-toggle-btn"
+                onclick="togglePw('password', this)"
+                tabindex="-1"
+                aria-label="Toggle password visibility"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button>
             </div>
           </div>
-          <div class="form-group">
-            <label for="confirmPassword">Confirm password <span class="req">*</span></label>
-            <div class="input-wrap">
-              <span class="input-icon-left">🔒</span>
-              <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat password" required/>
-              <button type="button" class="eye-btn" onclick="togglePw('confirmPassword',this)" tabindex="-1">👁</button>
+
+          <div class="auth-form-group">
+            <label for="confirmPassword">Confirm Password <span class="req">*</span></label>
+            <div class="input-field-wrap">
+              <i class="fa-solid fa-shield-halved input-icon-left"></i>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                class="auth-input"
+                placeholder="Repeat password"
+                required
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="pw-toggle-btn"
+                onclick="togglePw('confirmPassword', this)"
+                tabindex="-1"
+                aria-label="Toggle confirm password visibility"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button>
             </div>
           </div>
         </div>
 
-        <button type="submit" class="btn-primary">Create account →</button>
+        <div class="password-guidelines" style="margin-top: 0; margin-bottom: 1.25rem;">
+          <div class="guideline-item" id="lengthCheck">
+            <i class="fa-regular fa-circle-dot"></i> At least 6 characters
+          </div>
+          <div class="guideline-item" id="matchCheck">
+            <i class="fa-regular fa-circle-dot"></i> Passwords match
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary auth-submit-btn" id="signupBtn">
+          <span>Create My Account</span>
+          <i class="fa-solid fa-arrow-right" style="margin-left: 4px;"></i>
+        </button>
       </form>
 
-      <p class="auth-link">Already have an account? <a href="/signin">Sign in</a></p>
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+
+      <a href="/blog" class="btn-secondary-auth">
+        <i class="fa-solid fa-compass"></i>
+        <span>Explore Stories as Guest</span>
+      </a>
+
+      <p class="auth-footer-text">
+        Already have an account? <a href="/signin">Sign in</a>
+      </p>
+
     </div>
   </div>
 
   <script>
-    document.getElementById("avatar").addEventListener("change", function () {
-      const file = this.files[0];
-      console.log(file)
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) { alert("Max 2MB."); this.value = ""; return; }
-      const reader = new FileReader();
-      reader.onload = e => document.getElementById("avatarPreview").src = e.target.result;
-      reader.readAsDataURL(file);
-    });
+    // Avatar upload trigger & preview
+    const avatarBox = document.getElementById("avatarPreviewBox");
+    const avatarInput = document.getElementById("avatarInput");
+    const avatarImg = document.getElementById("avatarPreviewImg");
+
+    if (avatarBox && avatarInput && avatarImg) {
+      avatarBox.addEventListener("click", () => avatarInput.click());
+
+      avatarInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
+          alert("Please select a valid image file (JPG, PNG, or WEBP).");
+          this.value = "";
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Avatar image size exceeds 5MB. Please choose a smaller image.");
+          this.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => (avatarImg.src = e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Password visibility toggle
     function togglePw(id, btn) {
-      const el = document.getElementById(id);
-      el.type = el.type === "password" ? "text" : "password";
-      btn.textContent = el.type === "password" ? "👁" : "🙈";
+      const input = document.getElementById(id);
+      const icon = btn.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-regular fa-eye-slash";
+      } else {
+        input.type = "password";
+        icon.className = "fa-regular fa-eye";
+      }
+    }
+
+    // Live password check
+    const pw = document.getElementById("password");
+    const confirmPw = document.getElementById("confirmPassword");
+    const lengthCheck = document.getElementById("lengthCheck");
+    const matchCheck = document.getElementById("matchCheck");
+
+    function validatePasswordLive() {
+      const p = pw.value;
+      const c = confirmPw.value;
+
+      if (p.length >= 6) {
+        lengthCheck.className = "guideline-item passed";
+        lengthCheck.querySelector("i").className = "fa-solid fa-circle-check";
+      } else {
+        lengthCheck.className = "guideline-item";
+        lengthCheck.querySelector("i").className = "fa-regular fa-circle-dot";
+      }
+
+      if (c.length > 0 && p === c) {
+        matchCheck.className = "guideline-item passed";
+        matchCheck.querySelector("i").className = "fa-solid fa-circle-check";
+      } else {
+        matchCheck.className = "guideline-item";
+        matchCheck.querySelector("i").className = "fa-regular fa-circle-dot";
+      }
+    }
+
+    pw.addEventListener("input", validatePasswordLive);
+    confirmPw.addEventListener("input", validatePasswordLive);
+
+    // Client-side form validation
+    const form = document.getElementById("signupForm");
+    const signupBtn = document.getElementById("signupBtn");
+    const usernameInput = document.getElementById("username");
+
+    if (form && signupBtn && pw && confirmPw && usernameInput) {
+      form.addEventListener("submit", (e) => {
+        if (pw.value.length < 6) {
+          e.preventDefault();
+          alert("Password must be at least 6 characters long.");
+          pw.focus();
+          return;
+        }
+
+        if (pw.value !== confirmPw.value) {
+          e.preventDefault();
+          alert("Passwords do not match. Please verify.");
+          confirmPw.focus();
+          return;
+        }
+
+        if (usernameInput.value.trim().length < 3) {
+          e.preventDefault();
+          alert("Username must be at least 3 characters.");
+          usernameInput.focus();
+          return;
+        }
+
+        signupBtn.disabled = true;
+        signupBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Creating account...</span>';
+      });
     }
   </script>
-
 
 <%- include('../includes/footer/foot'); %>

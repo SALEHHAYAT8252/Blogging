@@ -1,113 +1,246 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
-<link rel="stylesheet" href="/css/navbar.css"/>
+<header class="header" id="mainHeader">
+  <nav class="navbar" aria-label="Main Navigation">
 
-<header class="header">
-  <nav class="navbar">
-
-    <!-- Logo -->
-    <a href="/blog" class="logo">
+    <!-- ── Brand Logo ── -->
+    <a href="/blog" class="logo" aria-label="Blogify Home">
       <div class="logo-icon-wrap">
         <i class="fa-solid fa-pen-nib"></i>
       </div>
-      <span class="logo-text">Blogify</span>
+      <span class="logo-text">Blog<span>ify</span></span>
     </a>
 
-    <!-- Nav Links -->
+    <!-- ── Desktop Navigation Links ── -->
     <div class="nav-links">
       <a href="/blog" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'blogs' ? 'active' : '' %>">
         <i class="fa-solid fa-newspaper"></i>
-        Blogs
+        <span>Stories</span>
+      </a>
+      <a href="/user/search" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'authors' ? 'active' : '' %>">
+        <i class="fa-solid fa-users"></i>
+        <span>Authors</span>
       </a>
       <% if (locals.user) { %>
         <a href="/user/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
-          <i class="fa-solid fa-gauge"></i>
-          Dashboard
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="/user/profile" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'profile' ? 'active' : '' %>">
+          <i class="fa-solid fa-user"></i>
+          <span>Profile</span>
         </a>
       <% } %>
     </div>
 
-    <!-- Right Side -->
+    <!-- ── Desktop Right Actions ── -->
     <div class="nav-right">
       <% if (locals.user) { %>
 
         <a href="/blog/new" class="create-btn">
           <i class="fa-solid fa-plus"></i>
-          New Post
+          <span>Write Story</span>
         </a>
 
-        <div class="profile-dropdown">
-          <a href="/user/profile" class="profile-trigger">
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown" id="profileDropdown">
+          <button
+            type="button"
+            class="profile-trigger"
+            id="profileTrigger"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-label="User profile menu"
+          >
             <img
-              src="<%= user.avatar.url %>"
+              src="<%= user.avatar?.url || '/images/uploads/default-avatar.png' %>"
               alt="<%= user.username %>"
               onerror="this.src='/images/uploads/default-avatar.png'"
               class="profile-img"
             />
             <div class="profile-info">
-              <span class="welcome-text">Welcome back</span>
+              <span class="welcome-text">Author</span>
               <span class="username-text"><%= user.fullname || user.username %></span>
             </div>
             <i class="fa-solid fa-chevron-down chevron"></i>
-          </a>
+          </button>
 
-          <div class="dropdown-menu">
-            <a href="/user/profile" class="dropdown-item">
-              <i class="fa-solid fa-user"></i> Profile
+          <div class="dropdown-menu" id="profileMenu" role="menu">
+            <div class="dropdown-header">
+              <div class="dropdown-user-name"><%= user.fullname || user.username %></div>
+              <div class="dropdown-user-email"><%= user.email || ('@' + user.username) %></div>
+            </div>
+
+            <a href="/user/profile" class="dropdown-item" role="menuitem">
+              <i class="fa-solid fa-user"></i>
+              <span>My Profile</span>
             </a>
-            <a href="/user/dashboard" class="dropdown-item">
-              <i class="fa-solid fa-gauge"></i> Dashboard
+
+            <a href="/user/dashboard" class="dropdown-item" role="menuitem">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
             </a>
-            <a href="/blog/new" class="dropdown-item">
-              <i class="fa-solid fa-pen-to-square"></i> New Post
+
+            <a href="/user/search" class="dropdown-item" role="menuitem">
+              <i class="fa-solid fa-users"></i>
+              <span>Explore Authors</span>
             </a>
+
+            <a href="/blog/new" class="dropdown-item" role="menuitem">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Write Story</span>
+            </a>
+
             <div class="dropdown-divider"></div>
-            <a href="/logout" class="dropdown-item dropdown-item-danger">
-              <i class="fa-solid fa-right-from-bracket"></i> Logout
+
+            <a href="/logout" class="dropdown-item dropdown-item-danger" role="menuitem">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Sign Out</span>
             </a>
           </div>
         </div>
 
       <% } else { %>
 
-        <a href="/signin" class="login-btn">Sign in</a>
-        <a href="/signup" class="signup-btn">Get started</a>
+        <a href="/signin" class="login-btn">Sign In</a>
+        <a href="/signup" class="signup-btn">
+          <span>Get Started</span>
+          <i class="fa-solid fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
+        </a>
 
       <% } %>
     </div>
 
-    <!-- Mobile Hamburger -->
-    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
+    <!-- ── Mobile Hamburger Button ── -->
+    <button
+      class="hamburger"
+      id="hamburgerBtn"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="mobileMenu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
     </button>
 
   </nav>
 
-  <!-- Mobile Menu -->
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="/blog" class="mobile-item"><i class="fa-solid fa-newspaper"></i> Blogs</a>
+  <!-- ── Mobile Navigation Drawer ── -->
+  <div class="mobile-menu" id="mobileMenu" aria-label="Mobile Navigation">
+    <a href="/blog" class="mobile-item <%= typeof activePage !== 'undefined' && activePage === 'blogs' ? 'active' : '' %>">
+      <i class="fa-solid fa-newspaper"></i>
+      <span>Stories</span>
+    </a>
+
+    <a href="/user/search" class="mobile-item <%= typeof activePage !== 'undefined' && activePage === 'authors' ? 'active' : '' %>">
+      <i class="fa-solid fa-users"></i>
+      <span>Authors</span>
+    </a>
+
     <% if (locals.user) { %>
-      <a href="/user/dashboard" class="mobile-item"><i class="fa-solid fa-gauge"></i> Dashboard</a>
-      <a href="/blog/new" class="mobile-item"><i class="fa-solid fa-plus"></i> New Post</a>
-      <a href="/user/profile" class="mobile-item"><i class="fa-solid fa-user"></i> Profile</a>
-      <a href="/logout" class="mobile-item mobile-item-danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      <a href="/user/dashboard" class="mobile-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="/user/profile" class="mobile-item <%= typeof activePage !== 'undefined' && activePage === 'profile' ? 'active' : '' %>">
+        <i class="fa-solid fa-user"></i>
+        <span>My Profile</span>
+      </a>
+
+      <a href="/blog/new" class="mobile-item">
+        <i class="fa-solid fa-plus"></i>
+        <span>Write Story</span>
+      </a>
+
+      <div class="dropdown-divider" style="margin: 6px 0;"></div>
+
+      <div style="padding: 6px 14px 8px; display: flex; align-items: center; gap: 10px;">
+        <img
+          src="<%= user.avatar?.url || '/images/uploads/default-avatar.png' %>"
+          alt="<%= user.username %>"
+          onerror="this.src='/images/uploads/default-avatar.png'"
+          class="profile-img"
+          style="width: 32px; height: 32px;"
+        />
+        <div style="line-height: 1.2;">
+          <div style="font-size: 13px; font-weight: 700; color: #0f172a;"><%= user.fullname || user.username %></div>
+          <div style="font-size: 11px; color: #64748b;"><%= user.email || ('@' + user.username) %></div>
+        </div>
+      </div>
+
+      <a href="/logout" class="mobile-item mobile-item-danger">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Sign Out</span>
+      </a>
     <% } else { %>
-      <a href="/signin" class="mobile-item"><i class="fa-solid fa-right-to-bracket"></i> Sign in</a>
-      <a href="/signup" class="mobile-item"><i class="fa-solid fa-user-plus"></i> Get started</a>
+      <div class="dropdown-divider" style="margin: 6px 0;"></div>
+      <a href="/signin" class="mobile-item">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>Sign In</span>
+      </a>
+      <a href="/signup" class="mobile-item" style="background: #0f172a; color: #ffffff; justify-content: center; margin-top: 4px;">
+        <i class="fa-solid fa-user-plus" style="color: #ffffff;"></i>
+        <span>Get Started</span>
+      </a>
     <% } %>
   </div>
 </header>
 
 <script>
-  const hamburger = document.getElementById("hamburger");
-  const mobileMenu = document.getElementById("mobileMenu");
-  hamburger.addEventListener("click", () => {
-    hamburger.classList.toggle("open");
-    mobileMenu.classList.toggle("open");
-  });
-//   document.addEventListener("click", (e) => {
-//     if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
-//       hamburger.classList.remove("open");
-//       mobileMenu.classList.remove("open");
-//     }
-//   });
+  (function () {
+    // Hamburger Menu Toggle
+    const hamburger = document.getElementById("hamburgerBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    if (hamburger && mobileMenu) {
+      hamburger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = hamburger.classList.toggle("open");
+        mobileMenu.classList.toggle("open", isOpen);
+        hamburger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+
+      // Close mobile menu when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+          hamburger.classList.remove("open");
+          mobileMenu.classList.remove("open");
+          hamburger.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    // Profile Dropdown Toggle
+    const profileDropdown = document.getElementById("profileDropdown");
+    const profileTrigger = document.getElementById("profileTrigger");
+
+    if (profileDropdown && profileTrigger) {
+      profileTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = profileDropdown.classList.toggle("open");
+        profileTrigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!profileDropdown.contains(e.target)) {
+          profileDropdown.classList.remove("open");
+          profileTrigger.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Close on escape key
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          profileDropdown.classList.remove("open");
+          profileTrigger.setAttribute("aria-expanded", "false");
+          if (hamburger && mobileMenu) {
+            hamburger.classList.remove("open");
+            mobileMenu.classList.remove("open");
+            hamburger.setAttribute("aria-expanded", "false");
+          }
+        }
+      });
+    }
+  })();
 </script>

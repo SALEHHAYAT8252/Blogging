@@ -1,71 +1,178 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>All Blogs</title>
-  <link rel="stylesheet" href="/css/blog.css"/>
-    <link rel="stylesheet" href="/css/navbar.css">
-</head>
-<body>
+<%- include('../includes/header/head', { document: 'Explore Stories · Blogify' }) %>
 
   <!-- Navbar -->
-  <%-include('../includes/navbar')%>
+  <%- include('../includes/navbar', { activePage: 'blogs' }) %>
 
   <main class="container">
 
-    <!-- Header -->
-    <div class="page-header">
-      <h1>Latest Posts</h1>
-      <p><%= blogs.length %> article<%= blogs.length !== 1 ? 's' : '' %> published</p>
-    </div>
+    <!-- Hero / Search Banner -->
+    <section class="hero-section">
+      <div class="hero-pill">
+        <i class="fa-solid fa-sparkles"></i>
+        <span>Explore Insights & Articles</span>
+      </div>
+      <h1 class="hero-title">Discover Great <span>Stories</span></h1>
+      <p class="hero-subtitle">
+        Ideas, guides, and inspiration published by writers and creators around the globe.
+      </p>
 
+      <!-- YouTube Style Search Form -->
+      <div class="search-form-wrapper">
+        <form action="/blog" method="GET" class="yt-search-form" id="storySearchForm">
+          <div class="yt-search-input-box">
+            <input
+              type="text"
+              name="q"
+              id="storySearchInput"
+              class="yt-search-input"
+              placeholder="Search stories..."
+              value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+              autocomplete="off"
+            />
+          </div>
+
+          <button type="submit" class="yt-search-btn" aria-label="Search" title="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+
+        <!-- Live Suggestions Dropdown -->
+        <div class="search-dropdown" id="liveSearchDropdown">
+          <div class="search-dropdown-header">
+            <span>Suggested Stories</span>
+          </div>
+          <div class="search-dropdown-list" id="liveSearchList"></div>
+          <div class="search-dropdown-footer">
+            <span>Press <kbd style="font-size: 10px; padding: 1px 4px; background: #e2e8f0; border-radius: 4px;">Enter</kbd> to view all results</span>
+            <span id="liveResultsCount" style="font-weight: 600; color: #4f46e5;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Topic / Trending Chips -->
+      <div class="trending-search-wrap">
+        <span class="trending-label"><i class="fa-solid fa-fire" style="color: #f59e0b;"></i> Popular:</span>
+        <a href="/blog?q=Technology" class="trend-chip">Technology</a>
+        <a href="/blog?q=Design" class="trend-chip">Design</a>
+        <a href="/blog?q=Coding" class="trend-chip">Coding</a>
+        <a href="/blog?q=AI" class="trend-chip">AI & Future</a>
+        <a href="/blog?q=Life" class="trend-chip">Life Lessons</a>
+      </div>
+    </section>
+
+    <!-- Error Alert -->
     <% if (error) { %>
-      <div class="alert alert-error">⚠ <%= error %></div>
+      <div class="alert alert-error">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
     <% } %>
+
+    <!-- Result / Status Bar -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 10px;">
+      <h2 style="font-size: 20px; font-weight: 700;">
+        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+          Search results for "<span style="color: var(--primary);"><%= searchQuery %></span>"
+        <% } else { %>
+          Latest Publications
+        <% } %>
+      </h2>
+      <span style="font-size: 13.5px; color: var(--text-muted); font-weight: 600;">
+        <%= blogs.length %> article<%= blogs.length !== 1 ? 's' : '' %>
+      </span>
+    </div>
 
     <!-- Blog Grid -->
     <% if (blogs.length === 0) { %>
       <div class="empty-state">
-        <div class="empty-icon">📝</div>
-        <h2>No posts yet</h2>
-        <p>Be the first to share something.</p>
+        <div class="empty-icon-box">
+          <i class="fa-solid fa-newspaper"></i>
+        </div>
+        <h2>No stories found</h2>
+        <p>
+          <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+            We couldn't find anything matching your search. Try different keywords.
+          <% } else { %>
+            There are no articles published yet. Be the first one to share a story!
+          <% } %>
+        </p>
         <% if (locals.user) { %>
-          <a href="/blog/new" class="btn-primary">Write a post</a>
+          <a href="/blog/new" class="btn-primary">
+            <i class="fa-solid fa-feather-pointed" style="margin-right: 6px;"></i> Write a story
+          </a>
         <% } else { %>
-          <a href="/signup" class="btn-primary">Get started</a>
+          <a href="/signup" class="btn-primary">
+            <i class="fa-solid fa-user-plus" style="margin-right: 6px;"></i> Join & Write
+          </a>
         <% } %>
       </div>
     <% } else { %>
       <div class="blog-grid">
         <% blogs.forEach(blog => { %>
+          <% 
+            const wordCount = (blog.content || "").trim().split(/\s+/).length;
+            const readMinutes = Math.ceil(wordCount / 200) || 1;
+          %>
           <article class="blog-card">
             <a href="/blog/<%= blog._id %>" class="card-image-link">
               <img
-                src="<%= blog.coverImage.url %>"
+                src="<%= blog.coverImage?.url || '/images/uploads/default-cover.png' %>"
                 alt="<%= blog.title %>"
                 class="card-image"
+                loading="lazy"
                 onerror="this.src='/images/uploads/default-cover.png'"
               />
+              <span class="card-badge">
+                <i class="fa-regular fa-clock" style="margin-right: 4px;"></i> <%= readMinutes %> min read
+              </span>
             </a>
+            
             <div class="card-body">
-              <a href="/blog/<%= blog._id %>" class="card-title"><%= blog.title %></a>
+              <a href="/blog/<%= blog._id %>" class="card-title">
+                <%= blog.title %>
+              </a>
+              
               <p class="card-excerpt">
-                <%= blog.content.substring(0, 120) %><%= blog.content.length > 120 ? '...' : '' %>
+                <%= blog.content.substring(0, 130) %><%= blog.content.length > 130 ? '...' : '' %>
               </p>
-              <div class="card-meta">
-                <div class="card-author">
-                  <img
-                    src="<%= blog.author.avatar.url %>"
-                    alt="<%= blog.author.username %>"
-                    class="author-avatar"
-                    onerror="this.src='/images/uploads/default-avatar.png'"
-                  />
-                  <span><%= blog.author.fullname || blog.author.username %></span>
+              
+              <div class="card-footer">
+                <% if (blog.author?.username) { %>
+                  <a href="/user/<%= blog.author.username %>" class="card-author" title="View <%= blog.author?.fullname || blog.author?.username %>'s profile">
+                    <img
+                      src="<%= blog.author?.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                      alt="<%= blog.author?.username || 'Author' %>"
+                      class="author-avatar"
+                      onerror="this.src='/images/uploads/default-avatar.png'"
+                    />
+                    <span class="author-name">
+                      <%= blog.author?.fullname || blog.author?.username || 'Anonymous' %>
+                    </span>
+                  </a>
+                <% } else { %>
+                  <div class="card-author">
+                    <img
+                      src="<%= blog.author?.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                      alt="Author"
+                      class="author-avatar"
+                      onerror="this.src='/images/uploads/default-avatar.png'"
+                    />
+                    <span class="author-name">
+                      <%= blog.author?.fullname || 'Anonymous' %>
+                    </span>
+                  </div>
+                <% } %>
+                
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <% if (blog.likes && blog.likes.length > 0) { %>
+                    <span style="display: flex; align-items: center; gap: 4px; color: var(--primary); font-weight: 600;">
+                      <i class="fa-solid fa-thumbs-up" style="font-size: 11px;"></i> <%= blog.likes.length %>
+                    </span>
+                  <% } %>
+                  <span class="card-date">
+                    <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                  </span>
                 </div>
-                <span class="card-date">
-                  <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
-                </span>
               </div>
             </div>
           </article>
@@ -75,5 +182,128 @@
 
   </main>
 
-</body>
-</html>
+  <script>
+    (function () {
+      const searchInput = document.getElementById("storySearchInput");
+      const dropdown = document.getElementById("liveSearchDropdown");
+      const resultsList = document.getElementById("liveSearchList");
+      const resultsCount = document.getElementById("liveResultsCount");
+      const kbdHint = document.getElementById("kbdHint");
+
+      // Global keyboard shortcut (Ctrl+K or Cmd+K or '/')
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (searchInput) {
+            searchInput.focus();
+            searchInput.select();
+          }
+        }
+      });
+
+      if (!searchInput || !dropdown || !resultsList) return;
+
+      let debounceTimer = null;
+      let selectedIndex = -1;
+
+      // Hide / Show kbd hint based on input focus/content
+      searchInput.addEventListener("input", () => {
+        if (kbdHint) kbdHint.style.display = searchInput.value ? "none" : "";
+        clearTimeout(debounceTimer);
+        const query = searchInput.value.trim();
+
+        if (query.length < 2) {
+          dropdown.style.display = "none";
+          return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/blog/api/search?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+
+            if (data.success && data.blogs && data.blogs.length > 0) {
+              selectedIndex = -1;
+              resultsList.innerHTML = data.blogs
+                .map(
+                  (b) => `
+                <a href="/blog/${b._id}" class="search-dropdown-item">
+                  <img
+                    src="${b.coverImage?.url || '/images/uploads/default-cover.png'}"
+                    alt=""
+                    class="dropdown-item-thumb"
+                    onerror="this.src='/images/uploads/default-cover.png'"
+                  />
+                  <div class="dropdown-item-info">
+                    <div class="dropdown-item-title">${escapeHtml(b.title)}</div>
+                    <div class="dropdown-item-sub">By ${escapeHtml(b.author?.fullname || b.author?.username || 'Author')}</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: #cbd5e1;"></i>
+                </a>
+              `
+                )
+                .join("");
+              resultsCount.textContent = `${data.blogs.length} found`;
+              dropdown.style.display = "block";
+            } else {
+              resultsList.innerHTML = `
+                <div style="padding: 18px 12px; text-align: center; color: #64748b; font-size: 13px;">
+                  <i class="fa-regular fa-face-meh" style="font-size: 18px; margin-bottom: 4px; display: block; color: #94a3b8;"></i>
+                  No stories matching "<strong>${escapeHtml(query)}</strong>"
+                </div>
+              `;
+              resultsCount.textContent = "0 found";
+              dropdown.style.display = "block";
+            }
+          } catch (err) {
+            console.error("Live search failed:", err);
+          }
+        }, 220);
+      });
+
+      // Keyboard navigation through suggestions
+      searchInput.addEventListener("keydown", (e) => {
+        const items = resultsList.querySelectorAll(".search-dropdown-item");
+        if (!items.length || dropdown.style.display === "none") return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % items.length;
+          updateSelected(items);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+          updateSelected(items);
+        } else if (e.key === "Escape") {
+          dropdown.style.display = "none";
+        }
+      });
+
+      function updateSelected(items) {
+        items.forEach((item, idx) => {
+          if (idx === selectedIndex) {
+            item.classList.add("selected");
+            item.scrollIntoView({ block: "nearest" });
+          } else {
+            item.classList.remove("selected");
+          }
+        });
+      }
+
+      // Close dropdown on outside click
+      document.addEventListener("click", (e) => {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.style.display = "none";
+        }
+      });
+
+      function escapeHtml(str) {
+        if (!str) return "";
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+    })();
+  </script>
+
+<%- include('../includes/footer/foot') %>
+
+

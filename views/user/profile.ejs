@@ -1,0 +1,526 @@
+<%- include('../includes/header/head', { document: (currentUser.fullname || currentUser.username) + ' · Profile', style: '/css/profile.css' }) %>
+
+  <!-- Navbar -->
+  <%- include('../includes/navbar', { activePage: 'profile' }) %>
+
+  <%
+    const safeBlogs = (typeof blogs !== 'undefined' && Array.isArray(blogs)) ? blogs : [];
+    const totalLikes = (typeof stats !== 'undefined' && typeof stats.totalLikes === 'number') ? stats.totalLikes : 0;
+    const totalDislikes = (typeof stats !== 'undefined' && typeof stats.totalDislikes === 'number') ? stats.totalDislikes : 0;
+    const totalReactions = totalLikes + totalDislikes;
+    const approvalRate = totalReactions > 0 ? Math.round((totalLikes / totalReactions) * 100) : 100;
+  %>
+
+  <main class="profile-container">
+
+    <!-- ── Hero Profile Header ── -->
+    <div class="profile-hero">
+      <div class="profile-hero-content">
+
+        <!-- Avatar -->
+        <div class="profile-avatar-large-wrap">
+          <img
+            src="<%= currentUser.avatar?.url || '/images/uploads/default-avatar.png' %>"
+            alt="<%= currentUser.username %>"
+            class="profile-avatar-large-img"
+            id="heroAvatarImg"
+            onerror="this.src='/images/uploads/default-avatar.png'"
+          />
+          <div class="profile-avatar-status-badge" title="Active Author">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="profile-hero-info">
+          <div class="profile-name-row">
+            <h1 class="profile-hero-fullname"><%= currentUser.fullname || currentUser.username %></h1>
+            <span class="profile-role-badge"><%= currentUser.role || 'Author' %></span>
+          </div>
+
+          <div class="profile-meta-sub">
+            <span><i class="fa-solid fa-at"></i> <%= currentUser.username %></span>
+            <span><i class="fa-regular fa-envelope"></i> <%= currentUser.email %></span>
+            <span>
+              <i class="fa-regular fa-calendar"></i>
+              Joined <%= new Date(currentUser.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %>
+            </span>
+          </div>
+
+          <p class="profile-bio-text">
+            <%= currentUser.bio || "Writer, storyteller, and creator on Blogify. Sharing perspective and ideas with the community." %>
+          </p>
+
+          <div class="profile-stats-bar">
+            <div class="stat-chip">
+              <i class="fa-solid fa-feather-pointed"></i>
+              <span><strong><%= safeBlogs.length %></strong> Published <%= safeBlogs.length === 1 ? 'Story' : 'Stories' %></span>
+            </div>
+            <div class="stat-chip">
+              <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
+              <span><strong><%= totalLikes %></strong> Total Likes</span>
+            </div>
+            <div class="stat-chip">
+              <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+              <span><strong><%= approvalRate %>%</strong> Positive Feedback</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-hero-actions-right">
+          <a href="/user/<%= currentUser.username %>" class="btn-share-profile" style="text-decoration: none;" title="See how others view your account">
+            <i class="fa-regular fa-eye"></i>
+            <span>View Public Profile</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Flash Notifications ── -->
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><%= success %></span>
+      </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error" style="margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <!-- ── Profile Tabs ── -->
+    <div class="profile-tabs-header">
+      <button type="button" class="tab-btn <%= (!activeTab || activeTab === 'overview') ? 'active' : '' %>" data-tab="tab-overview">
+        <i class="fa-solid fa-newspaper"></i>
+        <span>My Stories (<%= safeBlogs.length %>)</span>
+      </button>
+
+      <button type="button" class="tab-btn <%= activeTab === 'edit' ? 'active' : '' %>" data-tab="tab-edit">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>Edit Profile</span>
+      </button>
+
+      <button type="button" class="tab-btn <%= activeTab === 'security' ? 'active' : '' %>" data-tab="tab-security">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Security & Password</span>
+      </button>
+    </div>
+
+    <!-- ── Tab 1: Stories Overview ── -->
+    <section id="tab-overview" class="tab-content-panel <%= (!activeTab || activeTab === 'overview') ? 'active' : '' %>">
+      <% if (safeBlogs.length === 0) { %>
+        <div class="panel-card" style="text-align: center; padding: 4rem 2rem;">
+          <div style="width: 70px; height: 70px; margin: 0 auto 1.25rem; background: #eef2ff; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--primary);">
+            <i class="fa-solid fa-pen-nib"></i>
+          </div>
+          <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">No published stories yet</h2>
+          <p style="font-size: 14.5px; color: #64748b; max-width: 460px; margin: 0 auto 1.75rem;">
+            Share your knowledge, stories, and ideas with readers around the world.
+          </p>
+          <a href="/blog/new" class="btn-save-profile" style="display: inline-flex; text-decoration: none;">
+            <i class="fa-solid fa-plus"></i>
+            <span>Write Your First Story</span>
+          </a>
+        </div>
+      <% } else { %>
+        <div class="profile-stories-grid">
+          <% safeBlogs.forEach(blog => { %>
+            <div class="profile-story-card">
+              <a href="/blog/<%= blog._id %>" class="profile-story-cover-link">
+                <img
+                  src="<%= blog.coverImage?.url || '/images/uploads/default-cover.png' %>"
+                  alt="<%= blog.title %>"
+                  class="profile-story-cover-img"
+                  onerror="this.src='/images/uploads/default-cover.png'"
+                />
+              </a>
+
+              <div class="profile-story-body">
+                <a href="/blog/<%= blog._id %>" class="profile-story-title"><%= blog.title %></a>
+                <p class="profile-story-snippet"><%= (blog.content || '').substring(0, 110) %>...</p>
+
+                <div class="profile-story-footer">
+                  <div class="profile-story-meta">
+                    <span><i class="fa-regular fa-calendar"></i> <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></span>
+                    <span><i class="fa-solid fa-heart" style="color: #ef4444;"></i> <%= blog.likes ? blog.likes.length : 0 %></span>
+                  </div>
+
+                  <div class="profile-story-actions">
+                    <a href="/blog/<%= blog._id %>" class="mini-action-btn" title="View Story">
+                      <i class="fa-regular fa-eye"></i>
+                    </a>
+                    <a href="/blog/<%= blog._id %>/edit" class="mini-action-btn" title="Edit Story">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+                    <form action="/blog/<%= blog._id %>/delete" method="POST" onsubmit="return confirm('Delete this story?');" style="margin: 0;">
+                      <button type="submit" class="mini-action-btn mini-action-delete" title="Delete Story">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- ── Tab 2: Edit Profile ── -->
+    <section id="tab-edit" class="tab-content-panel <%= activeTab === 'edit' ? 'active' : '' %>">
+      <div class="panel-card">
+
+        <div class="panel-card-header">
+          <h2>Edit Profile Information</h2>
+          <p>Update your photo, personal details, and public bio visible to other readers</p>
+        </div>
+
+        <form action="/user/profile/edit" method="POST" enctype="multipart/form-data" id="editProfileForm">
+
+          <!-- Avatar Section -->
+          <div class="avatar-edit-section">
+            <div class="avatar-edit-preview-box" id="avatarTriggerBox" role="button" aria-label="Upload photo" tabindex="0">
+              <img
+                src="<%= currentUser.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                alt="<%= currentUser.username %>"
+                id="editAvatarPreview"
+                onerror="this.src='/images/uploads/default-avatar.png'"
+              />
+              <div class="avatar-circle-overlay">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+            </div>
+
+            <div class="avatar-edit-desc">
+              <h4>Profile Picture</h4>
+              <p>Supports JPG, PNG, or WEBP (Max 5MB)</p>
+              <button type="button" class="btn-upload-avatar" id="uploadAvatarBtn">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Choose New Photo</span>
+              </button>
+              <input type="file" id="profileAvatarInput" name="avatar" accept="image/jpeg,image/png,image/webp,image/jpg" hidden/>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <!-- Full Name -->
+            <div class="profile-form-group">
+              <label for="fullname">Full Name</label>
+              <div class="field-wrap">
+                <i class="fa-regular fa-id-card field-icon"></i>
+                <input
+                  type="text"
+                  id="fullname"
+                  name="fullname"
+                  class="profile-input"
+                  placeholder="e.g. Alex Morgan"
+                  value="<%= currentUser.fullname || '' %>"
+                  autocomplete="name"
+                />
+              </div>
+            </div>
+
+            <!-- Username -->
+            <div class="profile-form-group">
+              <label for="username">Username <span style="color: #ef4444;">*</span></label>
+              <div class="field-wrap">
+                <i class="fa-solid fa-at field-icon"></i>
+                <input
+                  type="text"
+                  id="username"
+                  name="username"
+                  class="profile-input"
+                  placeholder="e.g. alexmorgan"
+                  value="<%= currentUser.username || '' %>"
+                  required
+                  autocomplete="username"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Email Address -->
+          <div class="profile-form-group">
+            <label for="email">Email Address <span style="color: #ef4444;">*</span></label>
+            <div class="field-wrap">
+              <i class="fa-regular fa-envelope field-icon"></i>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="profile-input"
+                placeholder="e.g. alex@example.com"
+                value="<%= currentUser.email || '' %>"
+                required
+                autocomplete="email"
+              />
+            </div>
+          </div>
+
+          <!-- Bio -->
+          <div class="profile-form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="bio">Author Bio</label>
+              <span id="bioCounter" style="font-size: 12px; color: #94a3b8;">0 / 250</span>
+            </div>
+            <textarea
+              id="bio"
+              name="bio"
+              class="profile-textarea"
+              maxlength="250"
+              placeholder="Tell readers about yourself, your interests, and what you write about..."
+            ><%= currentUser.bio || '' %></textarea>
+          </div>
+
+          <div class="profile-actions-row">
+            <button type="submit" class="btn-save-profile" id="saveProfileBtn">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+    <!-- ── Tab 3: Security & Password ── -->
+    <section id="tab-security" class="tab-content-panel <%= activeTab === 'security' ? 'active' : '' %>">
+      <div class="panel-card" style="max-width: 600px;">
+
+        <div class="panel-card-header">
+          <h2>Change Account Password</h2>
+          <p>Choose a strong password with at least 6 characters</p>
+        </div>
+
+        <form action="/user/profile/password" method="POST" id="changePasswordForm">
+
+          <!-- Current Password -->
+          <div class="profile-form-group">
+            <label for="currentPassword">Current Password <span style="color: #ef4444;">*</span></label>
+            <div class="field-wrap">
+              <i class="fa-solid fa-lock field-icon"></i>
+              <input
+                type="password"
+                id="currentPassword"
+                name="currentPassword"
+                class="profile-input has-pw-toggle"
+                placeholder="Enter current password"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="pw-toggle-btn" onclick="togglePass('currentPassword', this)" tabindex="-1" aria-label="Toggle password visibility">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- New Password -->
+          <div class="profile-form-group">
+            <label for="newPassword">New Password <span style="color: #ef4444;">*</span></label>
+            <div class="field-wrap">
+              <i class="fa-solid fa-lock-open field-icon"></i>
+              <input
+                type="password"
+                id="newPassword"
+                name="newPassword"
+                class="profile-input has-pw-toggle"
+                placeholder="Min. 6 characters"
+                required
+                autocomplete="new-password"
+              />
+              <button type="button" class="pw-toggle-btn" onclick="togglePass('newPassword', this)" tabindex="-1" aria-label="Toggle password visibility">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm New Password -->
+          <div class="profile-form-group">
+            <label for="confirmPassword">Confirm New Password <span style="color: #ef4444;">*</span></label>
+            <div class="field-wrap">
+              <i class="fa-solid fa-shield-halved field-icon"></i>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                class="profile-input has-pw-toggle"
+                placeholder="Re-type new password"
+                required
+                autocomplete="new-password"
+              />
+              <button type="button" class="pw-toggle-btn" onclick="togglePass('confirmPassword', this)" tabindex="-1" aria-label="Toggle password visibility">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="password-guidelines" style="margin-top: 0; margin-bottom: 1.5rem;">
+            <div class="guideline-item" id="secLengthCheck">
+              <i class="fa-regular fa-circle-dot"></i> At least 6 characters
+            </div>
+            <div class="guideline-item" id="secMatchCheck">
+              <i class="fa-regular fa-circle-dot"></i> Passwords match
+            </div>
+          </div>
+
+          <div class="profile-actions-row">
+            <button type="submit" class="btn-save-profile" id="savePasswordBtn">
+              <i class="fa-solid fa-key"></i>
+              <span>Update Password</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Tab Navigation Logic
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-content-panel");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-tab");
+
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        const targetPanel = document.getElementById(targetId);
+        if (targetPanel) targetPanel.classList.add("active");
+
+        // Update URL query state without reload
+        const tabKey = targetId.replace("tab-", "");
+        window.history.replaceState({}, "", `/user/profile?tab=${tabKey}`);
+      });
+    });
+
+    // Avatar Upload & Live Preview
+    const avatarInput = document.getElementById("profileAvatarInput");
+    const uploadBtn = document.getElementById("uploadAvatarBtn");
+    const avatarTriggerBox = document.getElementById("avatarTriggerBox");
+    const editPreview = document.getElementById("editAvatarPreview");
+    const heroPreview = document.getElementById("heroAvatarImg");
+
+    if (avatarInput) {
+      if (uploadBtn) uploadBtn.addEventListener("click", () => avatarInput.click());
+      if (avatarTriggerBox) avatarTriggerBox.addEventListener("click", () => avatarInput.click());
+
+      avatarInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
+          alert("Please choose a valid image file (JPG, PNG, or WEBP).");
+          this.value = "";
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Avatar file size exceeds 5MB limit.");
+          this.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          if (editPreview) editPreview.src = e.target.result;
+          if (heroPreview) heroPreview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Bio Character Counter
+    const bioArea = document.getElementById("bio");
+    const bioCounter = document.getElementById("bioCounter");
+    if (bioArea && bioCounter) {
+      const updateCount = () => {
+        bioCounter.textContent = `${bioArea.value.length} / 250`;
+      };
+      updateCount();
+      bioArea.addEventListener("input", updateCount);
+    }
+
+    // Password Toggle Helper
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      const icon = btn.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-regular fa-eye-slash";
+      } else {
+        input.type = "password";
+        icon.className = "fa-regular fa-eye";
+      }
+    }
+
+    // Security Password Live Validation
+    const newPass = document.getElementById("newPassword");
+    const confPass = document.getElementById("confirmPassword");
+    const secLength = document.getElementById("secLengthCheck");
+    const secMatch = document.getElementById("secMatchCheck");
+
+    if (newPass && confPass && secLength && secMatch) {
+      function checkSecurityPass() {
+        const n = newPass.value;
+        const c = confPass.value;
+
+        if (n.length >= 6) {
+          secLength.className = "guideline-item passed";
+          secLength.querySelector("i").className = "fa-solid fa-circle-check";
+        } else {
+          secLength.className = "guideline-item";
+          secLength.querySelector("i").className = "fa-regular fa-circle-dot";
+        }
+
+        if (c.length > 0 && n === c) {
+          secMatch.className = "guideline-item passed";
+          secMatch.querySelector("i").className = "fa-solid fa-circle-check";
+        } else {
+          secMatch.className = "guideline-item";
+          secMatch.querySelector("i").className = "fa-regular fa-circle-dot";
+        }
+      }
+
+      newPass.addEventListener("input", checkSecurityPass);
+      confPass.addEventListener("input", checkSecurityPass);
+    }
+
+    // Form submission buttons state
+    const editForm = document.getElementById("editProfileForm");
+    const saveBtn = document.getElementById("saveProfileBtn");
+    if (editForm && saveBtn) {
+      editForm.addEventListener("submit", () => {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Saving Changes...</span>';
+      });
+    }
+
+    const passForm = document.getElementById("changePasswordForm");
+    const passBtn = document.getElementById("savePasswordBtn");
+    if (passForm && passBtn) {
+      passForm.addEventListener("submit", (e) => {
+        if (newPass.value.length < 6) {
+          e.preventDefault();
+          alert("New password must be at least 6 characters long.");
+          return;
+        }
+        if (newPass.value !== confPass.value) {
+          e.preventDefault();
+          alert("New passwords do not match.");
+          return;
+        }
+        passBtn.disabled = true;
+        passBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Updating...</span>';
+      });
+    }
+  </script>
+
+<%- include('../includes/footer/foot') %>

@@ -20,6 +20,10 @@ const userSchema = mongoose.Schema({
         type:String,
         default:""
     },
+    bio:{
+        type:String,
+        default:""
+    },
     avatar:{
         url:{
             type:String,
@@ -27,12 +31,29 @@ const userSchema = mongoose.Schema({
         },
         public_id:{
             type:String,
-            default:`default-avatar-${Date.now()}`
+            default:`default-avatar`
         }
     },
     role:{
         type:String,
-        enum:["USER","ADMIN"]
+        enum:["USER","ADMIN"],
+        default:"USER"
+    },
+    resetPasswordOtp:{
+        type:String,
+        default:null
+    },
+    resetPasswordOtpExpires:{
+        type:Date,
+        default:null
+    },
+    resetPasswordToken:{
+        type:String,
+        default:null
+    },
+    resetPasswordTokenExpires:{
+        type:Date,
+        default:null
     }
 },{
      timestamps: true

@@ -1,62 +1,138 @@
-<%- include('../includes/header/head',{ document: "Sign In · Blog" , style: "/css/auth.css" }); %>
-    <div class="auth-wrapper">
-        <div class="auth-card">
+<%- include('../includes/header/head', { document: "Sign In · Blogify", style: "/css/auth.css", bodyClass: "auth-body" }); %>
 
-            <div class="brand">
-                <div class="brand-icon">✍</div>
-                <h1>Blogify</h1>
-            </div>
+  <div class="auth-wrapper">
+    <div class="auth-card">
 
-            <h2>Welcome back</h2>
-            <p class="subtitle">Sign in to continue writing</p>
-
-            <% if (locals.registered) { %>
-                <div class="alert alert-success">✓ Account created! Please sign in.</div>
-                <% } %>
-
-                    <% if (error) { %>
-                        <div class="alert alert-error">⚠ <%= error %>
-                        </div>
-                        <% } %>
-
-                            <form action="/signin" method="POST" novalidate>
-
-                                <div class="form-group">
-                                    <label for="username">Username <span class="req">*</span></label>
-                                    <div class="input-wrap">
-                                        <span class="input-icon-left">@</span>
-                                        <input type="text" id="username" name="username" placeholder="johndoe"
-                                            value="<%= formData.username || '' %>" required />
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="label-row">
-                                        <label for="password">Password <span class="req">*</span></label>
-                                        <a href="/forgot-password" class="forgot-link">Forgot password?</a>
-                                    </div>
-                                    <div class="input-wrap">
-                                        <span class="input-icon-left">🔒</span>
-                                        <input type="password" id="password" name="password"
-                                            placeholder="Enter your password" required />
-                                        <button type="button" class="eye-btn" onclick="togglePw('password',this)"
-                                            tabindex="-1">👁</button>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn-primary">Sign in →</button>
-                            </form>
-
-                            <p class="auth-link">Don't have an account? <a href="/signup">Create one</a></p>
+      <!-- Brand Logo -->
+      <a href="/blog" class="auth-brand" title="Blogify Home">
+        <div class="logo-icon-wrap">
+          <i class="fa-solid fa-pen-nib"></i>
         </div>
+        <span class="logo-text">Blog<span>ify</span></span>
+      </a>
+
+      <!-- Header -->
+      <div class="auth-header">
+        <h1>Welcome Back</h1>
+        <p>Sign in to access your stories, dashboard & insights</p>
+      </div>
+
+      <!-- Registration Success Alert -->
+      <% if (locals.registered) { %>
+        <div class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Account created successfully! Please sign in below.</span>
+        </div>
+      <% } %>
+
+      <!-- Password Reset Success Alert -->
+      <% if (locals.reset) { %>
+        <div class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Your password has been reset successfully! Please sign in with your new password.</span>
+        </div>
+      <% } %>
+
+      <!-- Error Alert -->
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <!-- Signin Form -->
+      <form action="/signin" method="POST" id="signinForm" novalidate>
+
+        <div class="auth-form-group">
+          <label for="username">Email or Username <span class="req">*</span></label>
+          <div class="input-field-wrap">
+            <i class="fa-regular fa-envelope input-icon-left"></i>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              class="auth-input"
+              placeholder="e.g. user@email.com or username"
+              value="<%= typeof formData !== 'undefined' && formData && formData.username ? formData.username : '' %>"
+              required
+              autocomplete="username email"
+              autofocus
+            />
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label for="password">
+            <span>Password <span class="req">*</span></span>
+            <a href="/forgot-password" class="auth-forgot-link">Forgot password?</a>
+          </label>
+          <div class="input-field-wrap">
+            <i class="fa-solid fa-lock input-icon-left"></i>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="auth-input"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="pw-toggle-btn"
+              onclick="togglePasswordVisibility('password', this)"
+              tabindex="-1"
+              aria-label="Toggle password visibility"
+            >
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary auth-submit-btn" id="signinBtn">
+          <span>Sign In to Account</span>
+          <i class="fa-solid fa-arrow-right" style="margin-left: 4px;"></i>
+        </button>
+      </form>
+
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+
+      <a href="/blog" class="btn-secondary-auth">
+        <i class="fa-solid fa-compass"></i>
+        <span>Explore Stories as Guest</span>
+      </a>
+
+      <p class="auth-footer-text">
+        Don't have an account yet? <a href="/signup">Create one now</a>
+      </p>
+
     </div>
+  </div>
 
-    <script>
-        function togglePw(id, btn) {
-            const el = document.getElementById(id);
-            el.type = el.type === "password" ? "text" : "password";
-            btn.textContent = el.type === "password" ? "👁" : "🙈";
-        }
-    </script>
+  <script>
+    function togglePasswordVisibility(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      const icon = btn.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-regular fa-eye-slash";
+      } else {
+        input.type = "password";
+        icon.className = "fa-regular fa-eye";
+      }
+    }
 
-    <% include('../includes/footer/foot'); %>
+    const form = document.getElementById("signinForm");
+    const signinBtn = document.getElementById("signinBtn");
+    if (form && signinBtn) {
+      form.addEventListener("submit", () => {
+        signinBtn.disabled = true;
+        signinBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Signing in...</span>';
+      });
+    }
+  </script>
+
+<%- include('../includes/footer/foot'); %>

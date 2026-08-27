@@ -1,0 +1,249 @@
+<%- include('../includes/header/head', { document: (profileUser.fullname || profileUser.username) + ' (@' + profileUser.username + ') · Blogify', style: '/css/profile.css' }) %>
+
+  <!-- Navbar -->
+  <%- include('../includes/navbar', { activePage: isOwner ? 'profile' : '' }) %>
+
+  <%
+    const safeBlogs = (typeof blogs !== 'undefined' && Array.isArray(blogs)) ? blogs : [];
+    const totalLikes = (typeof stats !== 'undefined' && typeof stats.totalLikes === 'number') ? stats.totalLikes : 0;
+    const totalDislikes = (typeof stats !== 'undefined' && typeof stats.totalDislikes === 'number') ? stats.totalDislikes : 0;
+    const totalReactions = totalLikes + totalDislikes;
+    const approvalRate = totalReactions > 0 ? Math.round((totalLikes / totalReactions) * 100) : 100;
+  %>
+
+  <main class="profile-container">
+
+    <!-- Back navigation -->
+    <a href="/blog" class="back-link" style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted, #64748b); text-decoration: none; margin-bottom: 1.25rem; transition: color 0.2s ease;">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Back to stories</span>
+    </a>
+
+    <% if (isOwner) { %>
+      <!-- Owner Banner Alert -->
+      <div class="owner-preview-banner">
+        <div class="owner-banner-left">
+          <i class="fa-solid fa-circle-info"></i>
+          <span><strong>Public Preview:</strong> This is how your profile appears to other readers and creators on Blogify.</span>
+        </div>
+        <div class="owner-banner-actions">
+          <a href="/user/profile?tab=edit" class="btn-banner-edit">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Edit Profile</span>
+          </a>
+          <a href="/user/dashboard" class="btn-banner-dash">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+          </a>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- ── Hero Profile Header ── -->
+    <div class="profile-hero">
+      <div class="profile-hero-content">
+
+        <!-- Large Avatar -->
+        <div class="profile-avatar-large-wrap">
+          <img
+            src="<%= profileUser.avatar?.url || '/images/uploads/default-avatar.png' %>"
+            alt="<%= profileUser.username %>"
+            class="profile-avatar-large-img"
+            onerror="this.src='/images/uploads/default-avatar.png'"
+          />
+          <div class="profile-avatar-status-badge" title="Active Creator">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+
+        <!-- Author Info -->
+        <div class="profile-hero-info">
+          <div class="profile-name-row">
+            <h1 class="profile-hero-fullname"><%= profileUser.fullname || profileUser.username %></h1>
+            <span class="profile-role-badge"><%= profileUser.role || 'Author' %></span>
+          </div>
+
+          <div class="profile-meta-sub">
+            <span class="meta-chip-tag"><i class="fa-solid fa-at"></i> <%= profileUser.username %></span>
+            <span>
+              <i class="fa-regular fa-calendar"></i>
+              Member since <%= new Date(profileUser.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %>
+            </span>
+          </div>
+
+          <p class="profile-bio-text">
+            <%= profileUser.bio || "Writer, storyteller, and creator on Blogify. Exploring ideas and sharing perspective with the world." %>
+          </p>
+
+          <!-- Metrics / Stats Bar -->
+          <div class="profile-stats-bar">
+            <div class="stat-chip">
+              <i class="fa-solid fa-feather-pointed"></i>
+              <span><strong><%= safeBlogs.length %></strong> Published <%= safeBlogs.length === 1 ? 'Story' : 'Stories' %></span>
+            </div>
+            <div class="stat-chip">
+              <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
+              <span><strong><%= totalLikes %></strong> Total Likes</span>
+            </div>
+            <div class="stat-chip">
+              <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+              <span><strong><%= approvalRate %>%</strong> Positive Feedback</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action / Share Button -->
+        <div class="profile-hero-actions-right">
+          <button type="button" class="btn-share-profile" id="shareProfileBtn" title="Share profile link">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span id="shareProfileText">Share Profile</span>
+          </button>
+          <% if (isOwner) { %>
+            <a href="/user/profile" class="btn-edit-shortcut">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          <% } %>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Author's Published Stories Section ── -->
+    <div class="public-stories-section">
+      <div class="section-heading-bar">
+        <div class="heading-left">
+          <h2 class="section-title">
+            <i class="fa-solid fa-newspaper" style="color: var(--primary, #4f46e5); margin-right: 8px;"></i>
+            <span>Stories by <%= profileUser.fullname || profileUser.username %></span>
+          </h2>
+          <span class="heading-badge"><%= safeBlogs.length %></span>
+        </div>
+      </div>
+
+      <% if (safeBlogs.length === 0) { %>
+        <!-- Empty State -->
+        <div class="public-empty-card">
+          <div class="empty-icon-wrap">
+            <i class="fa-solid fa-feather-pointed"></i>
+          </div>
+          <h3>No stories published yet</h3>
+          <p>
+            <%= profileUser.fullname || ('@' + profileUser.username) %> hasn't published any articles yet. Check back soon for new content!
+          </p>
+          <% if (isOwner) { %>
+            <a href="/blog/new" class="btn-create-first-story">
+              <i class="fa-solid fa-plus"></i>
+              <span>Write Your First Story</span>
+            </a>
+          <% } else { %>
+            <a href="/blog" class="btn-explore-feed">
+              <i class="fa-solid fa-compass"></i>
+              <span>Discover Other Stories</span>
+            </a>
+          <% } %>
+        </div>
+      <% } else { %>
+        <!-- Blog Cards Grid -->
+        <div class="blog-grid" style="margin-top: 1.5rem;">
+          <% safeBlogs.forEach(blog => { %>
+            <%
+              const wordCount = (blog.content || "").trim().split(/\s+/).length;
+              const readMinutes = Math.ceil(wordCount / 200) || 1;
+            %>
+            <article class="blog-card">
+              <a href="/blog/<%= blog._id %>" class="card-image-link">
+                <img
+                  src="<%= blog.coverImage?.url || '/images/uploads/default-cover.png' %>"
+                  alt="<%= blog.title %>"
+                  class="card-image"
+                  loading="lazy"
+                  onerror="this.src='/images/uploads/default-cover.png'"
+                />
+                <span class="card-badge">
+                  <i class="fa-regular fa-clock" style="margin-right: 4px;"></i> <%= readMinutes %> min read
+                </span>
+              </a>
+
+              <div class="card-body">
+                <a href="/blog/<%= blog._id %>" class="card-title">
+                  <%= blog.title %>
+                </a>
+
+                <p class="card-excerpt">
+                  <%= blog.content.substring(0, 130) %><%= blog.content.length > 130 ? '...' : '' %>
+                </p>
+
+                <div class="card-footer">
+                  <div class="card-author">
+                    <img
+                      src="<%= profileUser.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                      alt="<%= profileUser.username %>"
+                      class="author-avatar"
+                      onerror="this.src='/images/uploads/default-avatar.png'"
+                    />
+                    <span class="author-name">
+                      <%= profileUser.fullname || profileUser.username %>
+                    </span>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <% if (blog.likes && blog.likes.length > 0) { %>
+                      <span style="display: flex; align-items: center; gap: 4px; color: var(--primary, #4f46e5); font-weight: 600; font-size: 13px;">
+                        <i class="fa-solid fa-thumbs-up" style="font-size: 11px;"></i> <%= blog.likes.length %>
+                      </span>
+                    <% } %>
+                    <span class="card-date">
+                      <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+  </main>
+
+  <script>
+    // Copy/Share Profile URL
+    const shareProfileBtn = document.getElementById("shareProfileBtn");
+    const shareProfileText = document.getElementById("shareProfileText");
+
+    if (shareProfileBtn) {
+      shareProfileBtn.addEventListener("click", async () => {
+        const profileUrl = window.location.href;
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "<%= (profileUser.fullname || profileUser.username) %> on Blogify",
+              text: "Check out <%= (profileUser.fullname || profileUser.username) %>'s profile and articles on Blogify!",
+              url: profileUrl,
+            });
+            return;
+          } catch (err) {}
+        }
+
+        try {
+          await navigator.clipboard.writeText(profileUrl);
+          const origText = shareProfileText.textContent;
+          shareProfileText.textContent = "Link Copied!";
+          shareProfileBtn.style.background = "#10b981";
+          shareProfileBtn.style.borderColor = "#10b981";
+          shareProfileBtn.style.color = "#ffffff";
+          setTimeout(() => {
+            shareProfileText.textContent = origText;
+            shareProfileBtn.style.background = "";
+            shareProfileBtn.style.borderColor = "";
+            shareProfileBtn.style.color = "";
+          }, 2500);
+        } catch (clipErr) {
+          alert("Profile link: " + profileUrl);
+        }
+      });
+    }
+  </script>
+
+<%- include('../includes/footer/foot') %>

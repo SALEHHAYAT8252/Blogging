@@ -1,0 +1,169 @@
+<%- include('../includes/header/head', { document: "Verify Code · Blogify", style: "/css/auth.css", bodyClass: "auth-body" }); %>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <!-- Brand Logo -->
+      <a href="/blog" class="auth-brand">
+        <div class="logo-icon-wrap">
+          <i class="fa-solid fa-pen-nib"></i>
+        </div>
+        <span class="logo-text">Blog<span>ify</span></span>
+      </a>
+
+      <!-- Shield Icon Badge -->
+      <div class="auth-icon-badge auth-icon-badge-success">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+
+      <!-- Header -->
+      <div class="auth-header">
+        <h1>Enter Verification Code</h1>
+        <p>
+          We've sent a 6-digit OTP code to <br>
+          <strong style="color: #0f172a; word-break: break-all;"><%= email %></strong>
+        </p>
+      </div>
+
+      <!-- Success Alert -->
+      <% if (locals.success) { %>
+        <div class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span><%= success %></span>
+        </div>
+      <% } %>
+
+      <!-- Error Alert -->
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <!-- OTP Verification Form -->
+      <form action="/verify-otp" method="POST" id="verifyOtpForm">
+        <input type="hidden" name="email" value="<%= email %>">
+        <input type="hidden" name="otp" id="combinedOtp">
+
+        <!-- 6-digit Segmented Input Boxes -->
+        <div class="otp-inputs-row" id="otpContainer">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="digit-1" autofocus autocomplete="off" required>
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="digit-2" autocomplete="off" required>
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="digit-3" autocomplete="off" required>
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="digit-4" autocomplete="off" required>
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="digit-5" autocomplete="off" required>
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="digit-6" autocomplete="off" required>
+        </div>
+
+        <!-- Timer / Status -->
+        <div class="otp-status-bar">
+          <span class="otp-timer" id="timerDisplay">
+            <i class="fa-regular fa-clock"></i> Code expires in <strong id="timeRemaining">10:00</strong>
+          </span>
+        </div>
+
+        <button type="submit" class="btn-primary auth-submit-btn" id="verifyBtn">
+          <span>Verify & Continue</span>
+          <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
+        </button>
+      </form>
+
+      <!-- Resend Code Section -->
+      <div class="resend-section">
+        <span>Didn't receive the code?</span>
+        <form action="/resend-otp" method="POST" style="display: inline;" id="resendForm">
+          <input type="hidden" name="email" value="<%= email %>">
+          <button type="submit" class="resend-btn" id="resendBtn">Resend Code</button>
+        </form>
+      </div>
+
+      <p class="auth-footer-text">
+        Wrong email address? <a href="/forgot-password?email=<%= encodeURIComponent(email) %>">Change email</a>
+      </p>
+
+    </div>
+  </div>
+
+  <script>
+    // Handle 6-Digit Auto-Focus & Paste
+    const digits = document.querySelectorAll(".otp-digit");
+    const combinedOtpInput = document.getElementById("combinedOtp");
+    const verifyForm = document.getElementById("verifyOtpForm");
+    const verifyBtn = document.getElementById("verifyBtn");
+
+    digits.forEach((input, index) => {
+      input.addEventListener("input", (e) => {
+        // Keep only numbers
+        input.value = input.value.replace(/[^0-9]/g, "");
+
+        if (input.value.length === 1 && index < digits.length - 1) {
+          digits[index + 1].focus();
+        }
+        updateCombinedOtp();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !input.value && index > 0) {
+          digits[index - 1].focus();
+        }
+      });
+
+      input.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasteData = (e.clipboardData || window.clipboardData).getData("text").trim();
+        const cleanNumbers = pasteData.replace(/[^0-9]/g, "").slice(0, 6);
+
+        if (cleanNumbers.length > 0) {
+          cleanNumbers.split("").forEach((char, i) => {
+            if (digits[i]) {
+              digits[i].value = char;
+            }
+          });
+          const focusIndex = Math.min(cleanNumbers.length, digits.length - 1);
+          digits[focusIndex].focus();
+          updateCombinedOtp();
+        }
+      });
+    });
+
+    function updateCombinedOtp() {
+      let code = "";
+      digits.forEach((d) => (code += d.value));
+      combinedOtpInput.value = code;
+    }
+
+    if (verifyForm) {
+      verifyForm.addEventListener("submit", (e) => {
+        updateCombinedOtp();
+        if (combinedOtpInput.value.length !== 6) {
+          e.preventDefault();
+          alert("Please enter all 6 digits of your verification code.");
+          return;
+        }
+        if (verifyBtn) {
+          verifyBtn.disabled = true;
+          verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying...</span>';
+        }
+      });
+    }
+
+    // 10-Minute Countdown Timer
+    let totalSeconds = 600; // 10 minutes
+    const timeDisplay = document.getElementById("timeRemaining");
+    const timerInterval = setInterval(() => {
+      totalSeconds--;
+      if (totalSeconds <= 0) {
+        clearInterval(timerInterval);
+        if (timeDisplay) timeDisplay.textContent = "Expired";
+        return;
+      }
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      if (timeDisplay) {
+        timeDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      }
+    }, 1000);
+  </script>
+
+<%- include('../includes/footer/foot'); %>

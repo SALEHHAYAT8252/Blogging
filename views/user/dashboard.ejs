@@ -1,93 +1,233 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dashboard · Blogify</title>
-  <link rel="stylesheet" href="/css/blog.css"/>
-  <link rel="stylesheet" href="/css/dashboard.css"/>
-    <link rel="stylesheet" href="/css/navbar.css">
-</head>
-<body>
+<%- include('../includes/header/head', { document: 'Your Dashboard · Blogify', style: '/css/dashboard.css' }) %>
 
   <!-- Navbar -->
-  <%- include('../includes/navbar'); %>
-  <main class="container">
+  <%- include('../includes/navbar', { activePage: 'dashboard' }) %>
 
-    <!-- Profile Summary -->
-    <div class="profile-banner">
-      <img
-        src="<%= user.avatar.url %>"
-        alt="<%= user.username %>"
-        class="profile-avatar"
-        onerror="this.src='/images/uploads/default-avatar.png'"
-      />
-      <div class="profile-info">
-        <h1><%= user.fullname || user.username %></h1>
-        <p class="profile-username">@<%= user.username %></p>
-        <p class="profile-email">✉ <%= user.email %></p>
+
+  <%
+    const safeBlogs = (typeof blogs !== 'undefined' && Array.isArray(blogs)) ? blogs : [];
+    const activeUser = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : ((typeof user !== 'undefined' && user) ? user : { username: 'Author', fullname: 'Author', email: '', role: 'Writer', avatar: {} });
+    const totalLikes = (typeof stats !== 'undefined' && typeof stats.totalLikes === 'number') ? stats.totalLikes : safeBlogs.reduce((acc, b) => acc + (b.likes ? b.likes.length : 0), 0);
+    const totalDislikes = safeBlogs.reduce((acc, b) => acc + (b.dislikes ? b.dislikes.length : 0), 0);
+    const totalReactions = totalLikes + totalDislikes;
+    const approvalRate = totalReactions > 0 ? Math.round((totalLikes / totalReactions) * 100) : 100;
+  %>
+
+  <main class="dash-container">
+
+    <!-- ── Hero Profile Card ── -->
+    <div class="dash-hero-card">
+      <div class="dash-user-section">
+        <div class="dash-avatar-wrapper">
+          <img
+            src="<%= activeUser.avatar?.url || '/images/uploads/default-avatar.png' %>"
+            alt="<%= activeUser.username %>"
+            class="dash-avatar-img"
+            onerror="this.src='/images/uploads/default-avatar.png'"
+          />
+          <div class="dash-avatar-badge" title="Active Author">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+
+        <div class="dash-user-details">
+          <h1>
+            <span><%= activeUser.fullname || activeUser.username %></span>
+            <span class="dash-role-tag"><%= activeUser.role || 'Writer' %></span>
+          </h1>
+
+          <div class="dash-user-meta">
+            <span class="dash-meta-chip">
+              <i class="fa-solid fa-at"></i>
+              <span><%= activeUser.username %></span>
+            </span>
+            <% if (activeUser.email) { %>
+              <span class="dash-meta-chip">
+                <i class="fa-regular fa-envelope"></i>
+                <span><%= activeUser.email %></span>
+              </span>
+            <% } %>
+          </div>
+        </div>
       </div>
-      <div class="profile-stats">
-        <div class="stat">
-          <span class="stat-number"><%= blogs.length %></span>
-          <span class="stat-label">Post<%= blogs.length !== 1 ? 's' : '' %></span>
+
+      <div class="dash-hero-actions">
+        <a href="/blog/new" class="btn-hero-create">
+          <i class="fa-solid fa-feather-pointed"></i>
+          <span>Create New Story</span>
+        </a>
+        <a href="/user/<%= activeUser.username %>" class="btn-hero-explore" title="See how others view your profile">
+          <i class="fa-regular fa-eye"></i>
+          <span>View Public Profile</span>
+        </a>
+        <a href="/blog" class="btn-hero-explore">
+          <i class="fa-solid fa-compass"></i>
+          <span>Explore Feed</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ── Analytics & Metrics Grid ── -->
+    <div class="dash-metrics-grid">
+      <!-- Total Published -->
+      <div class="metric-card">
+        <div class="metric-icon-box metric-icon-blue">
+          <i class="fa-solid fa-newspaper"></i>
+        </div>
+        <div class="metric-content">
+          <span class="metric-val"><%= safeBlogs.length %></span>
+          <span class="metric-title">Published Stories</span>
+        </div>
+      </div>
+
+      <!-- Total Likes -->
+      <div class="metric-card">
+        <div class="metric-icon-box metric-icon-rose">
+          <i class="fa-solid fa-heart"></i>
+        </div>
+        <div class="metric-content">
+          <span class="metric-val"><%= totalLikes %></span>
+          <span class="metric-title">Total Likes</span>
+        </div>
+      </div>
+
+      <!-- Total Dislikes -->
+      <div class="metric-card">
+        <div class="metric-icon-box metric-icon-amber">
+          <i class="fa-solid fa-thumbs-down"></i>
+        </div>
+        <div class="metric-content">
+          <span class="metric-val"><%= totalDislikes %></span>
+          <span class="metric-title">Dislikes</span>
+        </div>
+      </div>
+
+      <!-- Approval / Reader Rate -->
+      <div class="metric-card">
+        <div class="metric-icon-box metric-icon-emerald">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="metric-content">
+          <span class="metric-val"><%= approvalRate %>%</span>
+          <span class="metric-title">Positive Rating</span>
         </div>
       </div>
     </div>
 
+    <!-- ── Error Alert ── -->
     <% if (error) { %>
-      <div class="alert alert-error">⚠ <%= error %></div>
+      <div class="alert alert-error" style="margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
     <% } %>
 
-    <!-- Section Header -->
-    <div class="section-header">
-      <h2>Your Posts</h2>
-      <a href="/blog/new" class="btn-new">+ New Post</a>
+    <!-- ── Content Header & Filter ── -->
+    <div class="dash-content-header">
+      <div class="dash-heading-group">
+        <h2>
+          <span>Your Stories & Articles</span>
+          <span class="dash-count-pill" id="displayCount"><%= safeBlogs.length %> <%= safeBlogs.length === 1 ? 'Story' : 'Stories' %></span>
+        </h2>
+      </div>
+
+      <% if (safeBlogs.length > 0) { %>
+        <div class="dash-search-filter">
+          <div class="dash-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="dashSearchInput"
+              class="dash-search-input"
+              placeholder="Search your stories..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      <% } %>
     </div>
 
-    <!-- Empty State -->
-    <% if (blogs.length === 0) { %>
-      <div class="empty-state">
-        <div class="empty-icon">✍</div>
-        <h2>No posts yet</h2>
-        <p>You haven't written anything yet. Start writing!</p>
-        <a href="/blog/new" class="btn-primary">Write your first post</a>
+    <!-- ── Empty State ── -->
+    <% if (safeBlogs.length === 0) { %>
+      <div class="dash-empty-box">
+        <div class="dash-empty-icon">
+          <i class="fa-solid fa-pen-nib"></i>
+        </div>
+        <h3>No published stories yet</h3>
+        <p>You haven't published any articles yet. Share your perspectives, guides, and thoughts with our growing community!</p>
+        <a href="/blog/new" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 12px 28px;">
+          <i class="fa-solid fa-feather-pointed"></i>
+          <span>Write Your First Story</span>
+        </a>
       </div>
 
     <% } else { %>
 
-      <!-- Blog List -->
-      <div class="dash-list">
-        <% blogs.forEach(blog => { %>
-          <div class="dash-card">
+      <!-- ── Story Cards List ── -->
+      <div class="dash-stories-list" id="storiesList">
+        <% safeBlogs.forEach(blog => { %>
+          <%
+            const words = blog.content ? blog.content.trim().split(/\s+/).length : 0;
+            const readTime = Math.max(1, Math.ceil(words / 200));
+          %>
 
-            <!-- Cover -->
-            <a href="/blog/<%= blog._id %>" class="dash-cover-link">
+          <div class="story-dash-card" data-title="<%= (blog.title || '').toLowerCase() %>" data-content="<%= (blog.content || '').toLowerCase() %>">
+
+            <!-- Thumbnail -->
+            <a href="/blog/<%= blog._id %>" class="story-thumb-link" title="Read story">
               <img
-                src="<%= blog.coverImage.url %>"
+                src="<%= blog.coverImage?.url || '/images/uploads/default-cover.png' %>"
                 alt="<%= blog.title %>"
-                class="dash-cover"
+                class="story-thumb-img"
                 onerror="this.src='/images/uploads/default-cover.png'"
               />
             </a>
 
             <!-- Info -->
-            <div class="dash-info">
-              <a href="/blog/<%= blog._id %>" class="dash-title"><%= blog.title %></a>
-              <p class="dash-excerpt">
-                <%= blog.content.substring(0, 100) %><%= blog.content.length > 100 ? '...' : '' %>
+            <div class="story-info-wrap">
+              <a href="/blog/<%= blog._id %>" class="story-title-link">
+                <%= blog.title %>
+              </a>
+
+              <p class="story-preview-text">
+                <%= (blog.content || '').substring(0, 150) %><%= (blog.content || '').length > 150 ? '...' : '' %>
               </p>
-              <p class="dash-date">
-                🕐 <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
-              </p>
+
+              <div class="story-meta-bar">
+                <span class="story-meta-pill">
+                  <i class="fa-regular fa-calendar"></i>
+                  <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                </span>
+                <span class="story-meta-pill">
+                  <i class="fa-regular fa-clock"></i>
+                  <%= readTime %> min read
+                </span>
+                <span class="story-meta-pill likes">
+                  <i class="fa-solid fa-heart"></i>
+                  <%= blog.likes ? blog.likes.length : 0 %>
+                </span>
+                <span class="story-meta-pill dislikes">
+                  <i class="fa-regular fa-thumbs-down"></i>
+                  <%= blog.dislikes ? blog.dislikes.length : 0 %>
+                </span>
+              </div>
             </div>
 
-            <!-- Actions -->
-            <div class="dash-actions">
-              <a href="/blog/<%= blog._id %>" class="dash-btn dash-btn-view">👁 View</a>
-              <a href="/blog/<%= blog._id %>/edit" class="dash-btn dash-btn-edit">✏ Edit</a>
-              <form action="/blog/<%= blog._id %>/delete" method="POST" onsubmit="return confirm('Delete this post?')">
-                <button type="submit" class="dash-btn dash-btn-delete">🗑 Delete</button>
+            <!-- Actions Group -->
+            <div class="story-actions-group">
+              <a href="/blog/<%= blog._id %>" class="action-btn action-btn-view" title="View published story">
+                <i class="fa-regular fa-eye"></i>
+                <span>View</span>
+              </a>
+              <a href="/blog/<%= blog._id %>/edit" class="action-btn action-btn-edit" title="Edit story content">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Edit</span>
+              </a>
+              <form action="/blog/<%= blog._id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this story?');" style="margin: 0;">
+                <button type="submit" class="action-btn action-btn-delete" title="Delete story">
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>Delete</span>
+                </button>
               </form>
             </div>
 
@@ -95,9 +235,54 @@
         <% }) %>
       </div>
 
+      <!-- No match search fallback -->
+      <div id="noMatchBox" class="dash-empty-box" style="display: none;">
+        <div class="dash-empty-icon" style="background: #f1f5f9; color: #64748b;">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3>No matching stories found</h3>
+        <p>Try searching for a different keyword or title.</p>
+      </div>
+
     <% } %>
 
   </main>
 
-</body>
-</html>
+  <script>
+    // Live Dashboard Search Filtering
+    const searchInput = document.getElementById("dashSearchInput");
+    const storiesList = document.getElementById("storiesList");
+    const noMatchBox = document.getElementById("noMatchBox");
+    const displayCount = document.getElementById("displayCount");
+
+    if (searchInput && storiesList) {
+      const cards = Array.from(storiesList.querySelectorAll(".story-dash-card"));
+
+      searchInput.addEventListener("input", (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const title = card.getAttribute("data-title") || "";
+          const content = card.getAttribute("data-content") || "";
+
+          if (title.includes(query) || content.includes(query)) {
+            card.style.display = "grid";
+            visibleCount++;
+          } else {
+            card.style.display = "none";
+          }
+        });
+
+        if (displayCount) {
+          displayCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'Story' : 'Stories'}`;
+        }
+
+        if (noMatchBox) {
+          noMatchBox.style.display = visibleCount === 0 ? "block" : "none";
+        }
+      });
+    }
+  </script>
+
+<%- include('../includes/footer/foot') %>

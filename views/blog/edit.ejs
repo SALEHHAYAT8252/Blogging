@@ -1,0 +1,168 @@
+<%- include('../includes/header/head', { document: 'Edit Story · ' + blog.title }) %>
+
+  <!-- Navbar -->
+  <%- include('../includes/navbar', { activePage: '' }) %>
+
+  <main class="container container-sm">
+
+    <div class="page-header">
+      <h1>Edit Your Story</h1>
+      <p>Refine your article and save updates</p>
+    </div>
+
+    <!-- Error Alert -->
+    <% if (error) { %>
+      <div class="alert alert-error">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <div class="editor-card">
+      <form action="/blog/<%= blog._id %>/edit" method="POST" enctype="multipart/form-data" class="blog-form" id="editBlogForm">
+
+        <!-- Cover Image -->
+        <div class="cover-upload">
+          <label style="font-family: var(--font-heading); font-size: 14px; font-weight: 600; color: var(--text-main);">
+            Cover Image
+          </label>
+
+          <div class="cover-preview" id="coverPreview" tabindex="0" role="button" aria-label="Change cover image">
+            <img
+              id="coverImg"
+              src="<%= blog.coverImage?.url || '/images/uploads/default-cover.png' %>"
+              alt="Cover Image"
+              onerror="this.src='/images/uploads/default-cover.png'"
+            />
+            <div class="cover-overlay">
+              <i class="fa-solid fa-camera-rotate"></i>
+              <span>Click or Drop to Change Cover Image</span>
+              <span style="font-size: 12px; opacity: 0.85;">JPG, PNG, WEBP · Max 5MB</span>
+            </div>
+          </div>
+
+          <input
+            type="file"
+            id="coverImage"
+            name="coverImage"
+            accept="image/jpeg,image/png,image/webp,image/jpg"
+            hidden
+          />
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="title">Title <span class="req">*</span></label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            maxlength="150"
+            minlength="5"
+            value="<%= blog.title %>"
+            required
+            autocomplete="off"
+          />
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 12px; color: var(--text-light);">Minimum 5 characters</span>
+            <p class="char-count"><span id="titleCount"><%= blog.title.length %></span> / 150</p>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="form-group">
+          <label for="content">Story Content <span class="req">*</span></label>
+          <textarea
+            id="content"
+            name="content"
+            rows="12"
+            minlength="10"
+            required
+          ><%= blog.content %></textarea>
+          <span style="font-size: 12px; color: var(--text-light);">Minimum 10 characters</span>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions">
+          <a href="/blog/<%= blog._id %>" class="btn-cancel">Cancel</a>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fa-solid fa-check"></i>
+            <span>Save Changes</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+
+  <script>
+    const coverPreview = document.getElementById("coverPreview");
+    const coverInput = document.getElementById("coverImage");
+    const coverImg = document.getElementById("coverImg");
+
+    coverPreview.addEventListener("click", () => coverInput.click());
+
+    coverPreview.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      coverPreview.style.borderColor = "var(--primary)";
+    });
+
+    coverPreview.addEventListener("dragleave", () => {
+      coverPreview.style.borderColor = "var(--border-color)";
+    });
+
+    coverPreview.addEventListener("drop", (e) => {
+      e.preventDefault();
+      coverPreview.style.borderColor = "var(--border-color)";
+      if (e.dataTransfer.files.length > 0) {
+        coverInput.files = e.dataTransfer.files;
+        handleFileChange(coverInput.files[0]);
+      }
+    });
+
+    coverInput.addEventListener("change", function () {
+      if (this.files && this.files[0]) {
+        handleFileChange(this.files[0]);
+      }
+    });
+
+    function handleFileChange(file) {
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
+        alert("Please select a valid JPG, PNG, or WEBP image.");
+        coverInput.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Image size exceeds 5MB limit. Please select a smaller file.");
+        coverInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => (coverImg.src = e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    // Title counter
+    const titleInput = document.getElementById("title");
+    const titleCount = document.getElementById("titleCount");
+    titleInput.addEventListener("input", () => {
+      titleCount.textContent = titleInput.value.length;
+    });
+
+    // Form submit loading state
+    const form = document.getElementById("editBlogForm");
+    const saveBtn = document.getElementById("saveBtn");
+    form.addEventListener("submit", (e) => {
+      if (titleInput.value.trim().length < 5) {
+        e.preventDefault();
+        alert("Title must be at least 5 characters long.");
+        return;
+      }
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Saving Changes...</span>';
+    });
+  </script>
+
+<%- include('../includes/footer/foot') %>

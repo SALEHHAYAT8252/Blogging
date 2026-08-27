@@ -1,80 +1,161 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title><%= blog.title %> · Blogify</title>
-  <link rel="stylesheet" href="/css/blog.css"/>
-  <link rel="stylesheet" href="/css/detail.css"/>
-  <link rel="stylesheet" href="/css/navbar.css"/>
-</head>
-<body>
+<%- include('../includes/header/head', { document: blog.title + ' · Blogify', style: '/css/detail.css' }) %>
 
-  <%- include('../includes/navbar') %>
+  <!-- Navbar -->
+  <%- include('../includes/navbar', { activePage: '' }) %>
 
   <main class="detail-container">
 
-    <!-- Cover Image -->
-    <div class="detail-cover">
-      <img src="<%= blog.coverImage.url %>" alt="<%= blog.title %>" onerror="this.src='/images/uploads/default-cover.png'"/>
-    </div>
+    <!-- Back to feed navigation -->
+    <a href="/blog" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Back to stories</span>
+    </a>
+
+    <!-- Hero Cover -->
+    <% if (blog.coverImage?.url) { %>
+      <div class="detail-cover">
+        <img
+          src="<%= blog.coverImage.url %>"
+          alt="<%= blog.title %>"
+          onerror="this.src='/images/uploads/default-cover.png'"
+        />
+      </div>
+    <% } %>
 
     <article class="detail-article">
 
-      <!-- Title -->
-      <h1 class="detail-title"><%= blog.title %></h1>
-
-      <!-- Meta -->
-      <div class="detail-meta">
-        <div class="detail-author">
-          <img src="<%= blog.author.avatar.url %>" alt="<%= blog.author.username %>" class="detail-avatar" onerror="this.src='/images/uploads/default-avatar.png'"/>
-          <div>
-            <p class="author-name"><%= blog.author.fullname || blog.author.username %></p>
-            <p class="post-date">
-              <%= new Date(blog.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
-            </p>
-          </div>
+      <!-- Header Info -->
+      <div class="detail-header">
+        <div class="detail-pill-row">
+          <span class="detail-pill">
+            <i class="fa-regular fa-clock"></i> <%= typeof readingTime !== 'undefined' ? readingTime : 3 %> min read
+          </span>
+          <span style="font-size: 13px; color: var(--text-light); font-weight: 500;">
+            Published <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %>
+          </span>
         </div>
-        <% if (locals.user && blog.author._id.toString() === user._id.toString()) { %>
-          <div class="detail-actions">
-            <a href="/blog/<%= blog._id %>/edit" class="btn-edit"><i class="fa-solid fa-pen"></i> Edit</a>
-            <form action="/blog/<%= blog._id %>/delete" method="POST" onsubmit="return confirm('Delete this post?')">
-              <button type="submit" class="btn-delete"><i class="fa-solid fa-trash"></i> Delete</button>
-            </form>
-          </div>
-        <% } %>
+
+        <h1 class="detail-title"><%= blog.title %></h1>
+
+        <!-- Author & Action Row -->
+        <div class="detail-meta">
+          <% if (blog.author?.username) { %>
+            <a href="/user/<%= blog.author.username %>" class="detail-author" title="View <%= blog.author?.fullname || blog.author?.username %>'s profile" style="text-decoration: none; color: inherit; transition: opacity 0.2s ease;">
+              <img
+                src="<%= blog.author?.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                alt="<%= blog.author?.username || 'Author' %>"
+                class="detail-avatar"
+                onerror="this.src='/images/uploads/default-avatar.png'"
+              />
+              <div>
+                <p class="author-name" style="transition: color 0.2s ease;"><%= blog.author?.fullname || blog.author?.username || 'Anonymous Writer' %></p>
+                <p class="post-date">@<%= blog.author?.username %></p>
+              </div>
+            </a>
+          <% } else { %>
+            <div class="detail-author">
+              <img
+                src="<%= blog.author?.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                alt="Author"
+                class="detail-avatar"
+                onerror="this.src='/images/uploads/default-avatar.png'"
+              />
+              <div>
+                <p class="author-name"><%= blog.author?.fullname || 'Anonymous Writer' %></p>
+                <p class="post-date">Author</p>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Owner Controls -->
+          <% if (locals.user && blog.author && blog.author._id.toString() === user._id.toString()) { %>
+            <div class="detail-actions">
+              <a href="/blog/<%= blog._id %>/edit" class="btn-edit" title="Edit story">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </a>
+              <form action="/blog/<%= blog._id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this story?')">
+                <button type="submit" class="btn-delete" title="Delete story">
+                  <i class="fa-solid fa-trash-can"></i> Delete
+                </button>
+              </form>
+            </div>
+          <% } %>
+        </div>
       </div>
 
-      <hr class="divider"/>
-
-      <!-- Content -->
+      <!-- Article Body -->
       <div class="detail-content">
         <%- blog.content.replace(/\n/g, '<br/>') %>
       </div>
 
+      <!-- Reactions & Share Row -->
+      <div class="reaction-bar-wrap">
+        <%
+          const userId = locals.user ? user._id.toString() : null;
+          const isLiked    = userId && blog.likes && blog.likes.some(id => id.toString() === userId);
+          const isDisliked = userId && blog.dislikes && blog.dislikes.some(id => id.toString() === userId);
+        %>
+
+        <div class="reaction-bar">
+          <button
+            type="button"
+            class="reaction-btn <%= isLiked ? 'active' : '' %>"
+            id="likeBtn"
+            data-blog="<%= blog._id %>"
+            <% if (!locals.user) { %> onclick="window.location='/signin'" <% } %>
+            aria-label="Like story"
+          >
+            <i class="fa-<%= isLiked ? 'solid' : 'regular' %> fa-thumbs-up"></i>
+            <span id="likeCount"><%= blog.likes ? blog.likes.length : 0 %></span>
+            <span>Like</span>
+          </button>
+
+          <div class="reaction-divider"></div>
+
+          <button
+            type="button"
+            class="reaction-btn <%= isDisliked ? 'active-dislike' : '' %>"
+            id="dislikeBtn"
+            data-blog="<%= blog._id %>"
+            <% if (!locals.user) { %> onclick="window.location='/signin'" <% } %>
+            aria-label="Dislike story"
+          >
+            <i class="fa-<%= isDisliked ? 'solid' : 'regular' %> fa-thumbs-down"></i>
+            <span id="dislikeCount"><%= blog.dislikes ? blog.dislikes.length : 0 %></span>
+          </button>
+        </div>
+
+        <button type="button" class="share-btn" id="shareBtn" title="Share article">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span id="shareText">Share</span>
+        </button>
+      </div>
+
     </article>
 
-    <!-- ── Comments Section ──────────────────────────────────────────── -->
+    <!-- Comments Section -->
     <section class="comments-section" id="comments">
 
       <h2 class="comments-heading">
-        <i class="fa-solid fa-comments"></i>
-        Comments <span class="comment-count"><%= comments.length %></span>
+        <i class="fa-solid fa-comments" style="color: var(--primary);"></i>
+        <span>Discussion</span>
+        <span class="comment-count-badge"><%= comments.length %></span>
       </h2>
 
       <!-- Add Comment Form -->
       <% if (locals.user) { %>
         <div class="comment-form-wrap">
           <img
-            src="<%= user.avatar.url %>"
+            src="<%= user.avatar?.url || '/images/uploads/default-avatar.png' %>"
             alt="<%= user.username %>"
-            class="comment-avatar"
+            class="comment-author-avatar"
             onerror="this.src='/images/uploads/default-avatar.png'"
           />
           <form action="/blog/<%= blog._id %>/comment" method="POST" class="comment-form">
             <textarea
               name="content"
-              placeholder="Write a comment..."
+              class="comment-textarea"
+              placeholder="What are your thoughts on this story? Leave a comment..."
               rows="3"
               maxlength="1000"
               required
@@ -82,51 +163,73 @@
             <div class="comment-form-footer">
               <span class="char-hint">Max 1000 characters</span>
               <button type="submit" class="comment-submit">
-                <i class="fa-solid fa-paper-plane"></i> Post comment
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Publish Comment</span>
               </button>
             </div>
           </form>
         </div>
       <% } else { %>
         <div class="comment-login-prompt">
-          <i class="fa-solid fa-lock"></i>
-          <p>Please <a href="/signin">sign in</a> to leave a comment.</p>
+          <div class="prompt-text">
+            <i class="fa-solid fa-comments"></i>
+            <span>Want to join the conversation? Sign in to comment.</span>
+          </div>
+          <a href="/signin" class="btn-primary" style="padding: 7px 16px; font-size: 13px;">
+            Sign in
+          </a>
         </div>
       <% } %>
 
       <!-- Comment List -->
       <div class="comment-list">
         <% if (comments.length === 0) { %>
-          <div class="no-comments">
-            <i class="fa-regular fa-comment"></i>
-            <p>No comments yet. Be the first!</p>
+          <div class="no-comments-box">
+            <i class="fa-regular fa-comment-dots"></i>
+            <p>No comments yet. Start the conversation!</p>
           </div>
         <% } else { %>
           <% comments.forEach(comment => { %>
             <div class="comment-card">
-              <img
-                src="<%= comment.author.avatar.url %>"
-                alt="<%= comment.author.username %>"
-                class="comment-avatar"
-                onerror="this.src='/images/uploads/default-avatar.png'"
-              />
+              <% if (comment.author?.username) { %>
+                <a href="/user/<%= comment.author.username %>" title="View <%= comment.author?.fullname || comment.author?.username %>'s profile" style="text-decoration: none; flex-shrink: 0;">
+                  <img
+                    src="<%= comment.author?.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                    alt="<%= comment.author?.username || 'User' %>"
+                    class="comment-avatar"
+                    onerror="this.src='/images/uploads/default-avatar.png'"
+                  />
+                </a>
+              <% } else { %>
+                <img
+                  src="<%= comment.author?.avatar?.url || '/images/uploads/default-avatar.png' %>"
+                  alt="User"
+                  class="comment-avatar"
+                  onerror="this.src='/images/uploads/default-avatar.png'"
+                />
+              <% } %>
               <div class="comment-body">
                 <div class="comment-header">
                   <div>
-                    <span class="comment-author"><%= comment.author.fullname || comment.author.username %></span>
-                    <span class="comment-username">@<%= comment.author.username %></span>
+                    <% if (comment.author?.username) { %>
+                      <a href="/user/<%= comment.author.username %>" style="text-decoration: none; color: inherit;" title="View profile">
+                        <span class="comment-author-name"><%= comment.author?.fullname || comment.author?.username || 'Reader' %></span>
+                        <span class="comment-username">@<%= comment.author?.username %></span>
+                      </a>
+                    <% } else { %>
+                      <span class="comment-author-name"><%= comment.author?.fullname || 'Reader' %></span>
+                    <% } %>
                   </div>
                   <span class="comment-date">
                     <%= new Date(comment.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
                   </span>
                 </div>
-                <p class="comment-content"><%= comment.content %></p>
+                <p class="comment-text"><%= comment.content %></p>
 
-                <!-- Delete — only for comment author -->
-                <% if (locals.user && comment.author._id.toString() === user._id.toString()) { %>
-                  <form action="/blog/<%= blog._id %>/comment/<%= comment._id %>/delete" method="POST" class="comment-delete-form">
-                    <button type="submit" class="comment-delete-btn" onclick="return confirm('Delete this comment?')">
-                      <i class="fa-solid fa-trash"></i> Delete
+                <% if (locals.user && (comment.author?._id.toString() === user._id.toString() || (blog.author && blog.author._id.toString() === user._id.toString()))) { %>
+                  <form action="/blog/<%= blog._id %>/comment/<%= comment._id %>/delete" method="POST" onsubmit="return confirm('Delete this comment?')">
+                    <button type="submit" class="comment-delete-btn">
+                      <i class="fa-solid fa-trash-can"></i> Delete
                     </button>
                   </form>
                 <% } %>
@@ -140,5 +243,65 @@
 
   </main>
 
-</body>
-</html>
+  <script>
+    // Copy/Share link
+    const shareBtn = document.getElementById("shareBtn");
+    const shareText = document.getElementById("shareText");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "<%= blog.title %>",
+              url: window.location.href,
+            });
+          } catch (err) {}
+        } else {
+          navigator.clipboard.writeText(window.location.href);
+          shareText.textContent = "Link Copied!";
+          setTimeout(() => { shareText.textContent = "Share"; }, 2000);
+        }
+      });
+    }
+
+    <% if (locals.user) { %>
+    // Async Reaction (Like / Dislike)
+    const blogId = "<%= blog._id %>";
+
+    async function react(action) {
+      try {
+        const res = await fetch(`/blog/${blogId}/${action}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+        const data = await res.json();
+        if (!data.success) return;
+
+        // Update counts
+        document.getElementById("likeCount").textContent = data.likes;
+        document.getElementById("dislikeCount").textContent = data.dislikes;
+
+        const likeBtn = document.getElementById("likeBtn");
+        const dislikeBtn = document.getElementById("dislikeBtn");
+
+        // Like button active toggle
+        likeBtn.classList.toggle("active", data.liked);
+        likeBtn.querySelector("i").className = data.liked ? "fa-solid fa-thumbs-up" : "fa-regular fa-thumbs-up";
+
+        // Dislike button active toggle
+        dislikeBtn.classList.toggle("active-dislike", data.disliked);
+        dislikeBtn.querySelector("i").className = data.disliked ? "fa-solid fa-thumbs-down" : "fa-regular fa-thumbs-down";
+      } catch (err) {
+        console.error("Reaction failed:", err);
+      }
+    }
+
+    const likeBtn = document.getElementById("likeBtn");
+    const dislikeBtn = document.getElementById("dislikeBtn");
+    if (likeBtn) likeBtn.addEventListener("click", () => react("like"));
+    if (dislikeBtn) dislikeBtn.addEventListener("click", () => react("dislike"));
+    <% } %>
+  </script>
+
+<%- include('../includes/footer/foot') %>
+
