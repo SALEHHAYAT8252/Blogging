@@ -1,6 +1,5 @@
 import express from "express";
 import { config } from "dotenv";
-import { dbConnect } from "./database/db.js";
 import authRoute from "./routes/authRoute.js";
 import userRoute from "./routes/user/user.js";
 import cookieParser from "cookie-parser";
@@ -80,6 +79,4 @@ app.use((err, req, res, next) => {
       : (err.message || "Something went wrong on our servers."),
   });
 });
-
-dbConnect();
 
